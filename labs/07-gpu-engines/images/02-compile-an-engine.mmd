@@ -1,0 +1,20 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    H[("🤗 Hugging Face folder<br/>safetensors")] -->|"convert_checkpoint.py"| C[("📦 TRT-LLM checkpoint<br/>rank0.safetensors, config.json")]
+    C -->|"trtllm-build"| E["⚡ TensorRT engine<br/>rank0.engine, config.json<br/>one GPU model only"]
+    E -->|"loaded by"| T["🟩 Triton<br/>TensorRT-LLM backend"]
+    class H ext
+    class C store
+    class E hot
+    class T eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

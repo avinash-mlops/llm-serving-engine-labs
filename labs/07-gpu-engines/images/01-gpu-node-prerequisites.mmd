@@ -1,0 +1,20 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    D["🔧 NVIDIA driver<br/>on the host"] --> T["📦 Container toolkit<br/>containers see the GPU"]
+    T --> P["🔌 Device plugin<br/>advertises nvidia.com/gpu"]
+    P --> S["☸️ Scheduler places pods<br/>that request nvidia.com/gpu: 1"]
+    class D hot
+    class T step
+    class P k8s
+    class S k8s
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

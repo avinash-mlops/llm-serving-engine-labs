@@ -1,0 +1,32 @@
+# One InferenceService replaces the Deployment + Service + probes you wrote by hand in Lab 02.
+# The KServe controller reads this and creates all of them for you.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: qwen
+  namespace: llm-lab
+  annotations:
+    serving.kserve.io/deploymentMode: Standard   # plain Deployment + Service (no Knative)
+spec:
+  predictor:
+    model:
+      # KServe picks the server image from the format: "huggingface" -> kserve-huggingfaceserver runtime
+      modelFormat:
+        name: huggingface
+      # Where the model files are. The server always finds them at /mnt/models.
+      # pvc:// is mounted directly. s3://, gs://, hf:// are copied in first by an init container (storage-initializer).
+      # Other options: s3://bucket/path, gs://bucket/path, hf://Qwen/Qwen2.5-0.5B-Instruct, oci://registry/image
+      storageUri: pvc://model-store/Qwen2.5-0.5B-Instruct
+      args:
+        - --backend=huggingface   # run with Hugging Face Transformers (CPU). On GPUs the default is vLLM
+        - --dtype=float32         # safest on every CPU
+        - --max_length=2048       # max prompt + answer length in tokens
+      # These are merged with the runtime's defaults (cpu 1, memory 2Gi).
+      # Set both requests and limits, or the runtime's limit can end up lower than your request.
+      resources:
+        requests:
+          cpu: "2"
+          memory: 3Gi
+        limits:
+          cpu: "4"
+          memory: 5Gi

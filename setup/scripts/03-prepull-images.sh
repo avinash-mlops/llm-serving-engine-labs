@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Optional: downloads the lab images into the cluster ahead of time, so no lab waits on a download.
+#   ./setup/scripts/03-prepull-images.sh          images for labs 02, 03, 04 (about 6 GB)
+#   ./setup/scripts/03-prepull-images.sh --all    also labs 05 and 06 (about 16 GB more)
+# Pull while no model server is running: unpacking large images is heavy for a laptop.
+set -euo pipefail
+
+images=(
+  vllm/vllm-openai-cpu:v0.35.0                 # Lab 02
+  kserve/huggingfaceserver:v0.21.0             # Lab 03
+  ghcr.io/ggml-org/llama.cpp:server-b13360     # Lab 04
+)
+if [ "${1:-}" = "--all" ]; then
+  images+=(
+    nvcr.io/nvidia/tritonserver:26.11-py3      # Lab 05 (about 9 GB download)
+    rayproject/ray:2.61.0-py312-cpu            # Lab 06
+  )
+fi
+
+for img in "${images[@]}"; do
+  echo "=== Pulling $img ==="
+  docker exec llm-lab-control-plane crictl pull "$img"
+done
+echo
+docker exec llm-lab-control-plane crictl images | grep -E "vllm|huggingfaceserver|llama.cpp|tritonserver|rayproject" || true

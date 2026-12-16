@@ -1,0 +1,42 @@
+# Triton model configuration for the model "qwen".
+# Triton reads this file to learn the model's name, which backend runs it,
+# and the exact inputs and outputs it accepts.
+
+name: "qwen"                 # must match the folder name
+backend: "python"            # run 1/model.py with Triton's Python backend
+max_batch_size: 0            # this model does its own batching (none here)
+
+input [
+  {
+    name: "text_input"       # the user's question
+    data_type: TYPE_STRING
+    dims: [ 1 ]
+  },
+  {
+    name: "max_tokens"       # optional: how many tokens to generate
+    data_type: TYPE_INT32
+    dims: [ 1 ]
+    optional: true
+  }
+]
+
+output [
+  {
+    name: "text_output"      # the generated answer
+    data_type: TYPE_STRING
+    dims: [ 1 ]
+  }
+]
+
+instance_group [
+  {
+    kind: KIND_CPU           # KIND_GPU on a GPU node
+    count: 1                 # copies of the model loaded in memory
+  }
+]
+
+# Custom settings passed to model.py
+parameters: {
+  key: "model_path"
+  value: { string_value: "/models/Qwen2.5-0.5B-Instruct" }
+}

@@ -1,0 +1,2 @@
+# Shell scripts must keep LF line endings, or bash fails on Mac/Linux and in Git Bash checkouts.
+*.sh text eol=lf

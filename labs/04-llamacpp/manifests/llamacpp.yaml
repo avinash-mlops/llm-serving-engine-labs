@@ -1,0 +1,80 @@
+# llama.cpp server: a single C++ binary that serves a GGUF file with an OpenAI-compatible API.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llamacpp
+  namespace: llm-lab
+  labels:
+    app: llamacpp
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llamacpp
+  template:
+    metadata:
+      labels:
+        app: llamacpp
+    spec:
+      containers:
+        - name: server
+          # Official image, pinned to a build number. Works on amd64 and arm64.
+          image: ghcr.io/ggml-org/llama.cpp:server-b13360
+          # Flag and value are separate items. llama.cpp rewrites "_" to "-" inside a "--flag=value"
+          # token, which would break the file name below.
+          args:
+            - --model
+            - /models/gguf/qwen2.5-0.5b-instruct-q4_k_m.gguf   # one file: weights + tokenizer + chat template
+            - --alias
+            - qwen2.5-0.5b-instruct-q4                         # the name clients send in "model"
+            - --ctx-size
+            - "2048"                                           # max prompt + answer length in tokens
+            - --parallel
+            - "2"                                              # requests served at the same time
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - --metrics                                        # Prometheus metrics on /metrics
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          resources:
+            requests:
+              cpu: "2"
+              memory: 512Mi
+            limits:
+              memory: 1Gi       # compare: vLLM needed 6Gi for the same model
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llamacpp
+  namespace: llm-lab
+spec:
+  selector:
+    app: llamacpp
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

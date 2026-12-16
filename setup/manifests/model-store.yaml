@@ -1,0 +1,21 @@
+# Namespace shared by all labs in this folder.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-lab
+---
+# The "model store": a volume that holds model files.
+# Every model server in later labs mounts this volume read-only,
+# so the model is downloaded once, not every time a pod starts.
+# On kind, the default StorageClass ("standard") keeps the data in a folder on the node.
+# On EKS you would use EBS (gp3) for one pod, or EFS / S3 for many pods.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-store
+  namespace: llm-lab
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi

@@ -1,0 +1,30 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    HF["🤗 Hugging Face Hub<br/>Qwen/Qwen2.5-0.5B-Instruct"]
+    subgraph docker["🐳 Docker Desktop on your laptop"]
+        subgraph kind["☸️ kind cluster llm-lab: one node"]
+            subgraph ns["📁 namespace llm-lab"]
+                J["⬇️ Job download-model<br/>runs once"]
+                P[("💾 PVC model-store<br/>/models/Qwen2.5-0.5B-Instruct")]
+                L["🚀 Lab servers, one at a time<br/>vLLM, KServe, llama.cpp, Triton, Ray"]
+            end
+        end
+    end
+    HF -->|"hf download<br/>about 1 GB"| J
+    J -->|"writes files"| P
+    P -->|"mounted read-only"| L
+    class HF ext
+    class J k8s
+    class P store
+    class L eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

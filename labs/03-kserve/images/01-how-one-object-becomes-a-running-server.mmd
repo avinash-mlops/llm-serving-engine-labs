@@ -1,0 +1,33 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    Y["📝 You: kubectl apply<br/>InferenceService qwen<br/>format: huggingface, storageUri: pvc://..."]
+    subgraph kserve["⚙️ namespace kserve"]
+        direction LR
+        W["🛡️ Webhook<br/>validates, fills defaults"] --> C["🤖 KServe controller<br/>watches InferenceServices"]
+        R["📚 ClusterServingRuntime<br/>kserve-huggingfaceserver"] -->|"image, args, ports"| C
+    end
+    subgraph lab["📁 namespace llm-lab"]
+        direction LR
+        D["📦 Deployment<br/>qwen-predictor"]
+        S["🔀 Service<br/>qwen-predictor, 80 to 8080"]
+        H["📈 HPA<br/>qwen-predictor"]
+        P[("💾 PVC model-store<br/>/mnt/models")]
+    end
+    Y --> W
+    C -->|"creates"| lab
+    P -.->|"mounted"| D
+    class Y ext
+    class W,C,R k8s
+    class D,S,H eng
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

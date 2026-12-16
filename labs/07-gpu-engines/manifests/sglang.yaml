@@ -1,0 +1,57 @@
+# SGLang on one NVIDIA GPU, OpenAI-compatible API on port 30000.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sglang
+  namespace: llm-lab
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sglang}
+  template:
+    metadata:
+      labels: {app: sglang}
+    spec:
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: sglang
+          image: lmsysorg/sglang:v1.0.0
+          command: ["python3", "-m", "sglang.launch_server"]
+          args:
+            - --model-path=/models/Qwen2.5-0.5B-Instruct
+            - --served-model-name=qwen2.5-0.5b-instruct
+            - --host=0.0.0.0
+            - --port=30000
+            - --mem-fraction-static=0.85               # share of GPU memory for weights + KV cache
+          ports:
+            - {name: http, containerPort: 30000}
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: model-store}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 4Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sglang
+  namespace: llm-lab
+spec:
+  selector: {app: sglang}
+  ports:
+    - {name: http, port: 30000, targetPort: http}

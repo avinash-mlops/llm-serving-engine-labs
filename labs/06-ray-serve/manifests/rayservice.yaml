@@ -1,0 +1,87 @@
+# A RayService = a Ray cluster (head + workers) + a Ray Serve application running on it.
+# The KubeRay operator creates the pods, deploys the app, and replaces the cluster on upgrades.
+apiVersion: ray.io/v1
+kind: RayService
+metadata:
+  name: qwen
+  namespace: llm-lab
+spec:
+  # ---- Part 1: the Serve application (same format as a Ray Serve config file) ----
+  serveConfigV2: |
+    applications:
+      - name: qwen
+        import_path: qwen_app:app          # file qwen_app.py, variable "app"
+        route_prefix: /
+        deployments:
+          - name: QwenChat
+            num_replicas: 1                 # change to 2 to run two copies (needs a second worker)
+
+  # ---- Part 2: the Ray cluster ----
+  rayClusterConfig:
+    rayVersion: "2.61.0"
+    headGroupSpec:
+      rayStartParams:
+        num-cpus: "0"                       # keep model replicas off the head; it only coordinates
+        dashboard-host: 0.0.0.0
+      template:
+        spec:
+          containers:
+            - name: ray-head
+              image: rayproject/ray:2.61.0-py312-cpu
+              env:
+                - {name: PYTHONPATH, value: /home/ray/app}
+              ports:
+                - {name: gcs, containerPort: 6379}
+                - {name: dashboard, containerPort: 8265}
+                - {name: client, containerPort: 10001}
+                - {name: serve, containerPort: 8000}
+              volumeMounts:
+                - {name: app, mountPath: /home/ray/app}
+              resources:
+                requests: {cpu: 500m, memory: 1Gi}
+                limits: {memory: 2Gi}
+          volumes:
+            - name: app
+              configMap: {name: qwen-app}
+
+    workerGroupSpecs:
+      - groupName: cpu-workers
+        replicas: 1
+        minReplicas: 1
+        maxReplicas: 1
+        rayStartParams:
+          num-cpus: "2"                     # what Ray may schedule on this worker
+        template:
+          spec:
+            # Installs PyTorch and Transformers into a shared folder before Ray starts.
+            # In production you build your own image FROM rayproject/ray with these installed.
+            initContainers:
+              - name: install-deps
+                image: rayproject/ray:2.61.0-py312-cpu
+                command: ["bash", "-c"]
+                args:
+                  - |
+                    set -e
+                    pip install --quiet --no-cache-dir --target /deps torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+                    pip install --quiet --no-cache-dir --target /deps transformers==4.57.6
+                volumeMounts:
+                  - {name: deps, mountPath: /deps}
+            containers:
+              - name: ray-worker
+                image: rayproject/ray:2.61.0-py312-cpu
+                env:
+                  - {name: PYTHONPATH, value: "/home/ray/app:/deps"}
+                volumeMounts:
+                  - {name: app, mountPath: /home/ray/app}
+                  - {name: deps, mountPath: /deps}
+                  - {name: models, mountPath: /models, readOnly: true}
+                resources:
+                  requests: {cpu: "2", memory: 3Gi}
+                  limits: {memory: 4Gi}
+            volumes:
+              - name: app
+                configMap: {name: qwen-app}
+              - name: deps
+                emptyDir: {}
+              - name: models
+                persistentVolumeClaim: {claimName: model-store}

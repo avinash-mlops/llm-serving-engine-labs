@@ -1,0 +1,102 @@
+# NVIDIA Triton Inference Server running the "qwen" model from a model repository.
+# The repository (config.pbtxt + model.py) comes from the ConfigMap "triton-model-repo",
+# created by scripts/01-deploy.sh from the files in ../model_repository/.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: triton
+  namespace: llm-lab
+  labels:
+    app: triton
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: triton
+  template:
+    metadata:
+      labels:
+        app: triton
+    spec:
+      containers:
+        - name: triton
+          # Official image from NVIDIA's registry (NGC). Large (about 9 GB) because it ships every backend.
+          # It also runs on nodes without a GPU: CPU models (Python, ONNX Runtime, OpenVINO) work.
+          image: nvcr.io/nvidia/tritonserver:26.11-py3
+          command: ["bash", "-c"]
+          args:
+            - |
+              # The Python backend needs PyTorch and Transformers. Installed at start for this lab;
+              # in production you bake them into your own image (see README).
+              pip install --quiet --no-cache-dir --break-system-packages \
+                torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+              pip install --quiet --no-cache-dir --break-system-packages transformers==4.57.6
+              # Build the model repository folder from the ConfigMap files.
+              # (Triton must not scan the ConfigMap mount directly: Kubernetes adds hidden
+              #  "..data" folders there, and Triton would try to load them as models.)
+              mkdir -p /model_repository/qwen/1
+              cp /config/config.pbtxt /model_repository/qwen/config.pbtxt
+              cp /config/model.py     /model_repository/qwen/1/model.py
+              exec tritonserver \
+                --model-repository=/model_repository \
+                --log-verbose=0
+          ports:
+            - {name: http, containerPort: 8000}     # HTTP/REST (KServe v2 protocol)
+            - {name: grpc, containerPort: 8001}     # gRPC
+            - {name: metrics, containerPort: 8002}  # Prometheus metrics
+          volumeMounts:
+            - name: model-files
+              mountPath: /config
+              readOnly: true
+            - name: model-repository
+              mountPath: /model_repository
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+          resources:
+            requests:
+              cpu: "2"
+              memory: 3Gi
+            limits:
+              memory: 5Gi
+          # pip install + model load take a few minutes on the first start
+          startupProbe:
+            httpGet: {path: /v2/health/ready, port: http}
+            periodSeconds: 10
+            failureThreshold: 90        # up to 15 minutes
+          readinessProbe:
+            httpGet: {path: /v2/health/ready, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /v2/health/live, port: http}
+            periodSeconds: 30
+      volumes:
+        - name: model-files              # config.pbtxt and model.py from the ConfigMap
+          configMap:
+            name: triton-model-repo
+        - name: model-repository         # the clean folder Triton reads
+          emptyDir: {}
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+        - name: shm                      # the Python backend talks to Triton through shared memory
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: triton
+  namespace: llm-lab
+spec:
+  selector:
+    app: triton
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+    - {name: grpc, port: 8001, targetPort: grpc}
+    - {name: metrics, port: 8002, targetPort: metrics}

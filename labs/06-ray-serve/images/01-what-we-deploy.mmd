@@ -1,0 +1,42 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    U["💻 curl"] -->|"port-forward 8000"| SS["🔀 Service qwen-serve-svc<br/>port 8000"]
+    U2["🌐 browser"] -->|"port-forward 8265"| HS["🔀 Service qwen-head-svc<br/>dashboard 8265"]
+    subgraph rc["☀️ Ray cluster created by KubeRay"]
+        subgraph head["👑 Head pod: num-cpus 0"]
+            G["GCS + Dashboard"]
+            CT["Serve controller"]
+            PX["HTTP proxy"]
+        end
+        subgraph worker["👷 Worker pod: num-cpus 2"]
+            R["🎭 Replica QwenChat<br/>model loaded in memory"]
+        end
+    end
+    SS --> PX
+    HS --> G
+    PX -->|"routes request"| R
+    CT -.->|"creates and watches"| R
+    CM["🗂️ ConfigMap qwen-app<br/>qwen_app.py"] -.-> head
+    CM -.-> worker
+    P[("💾 PVC model-store")] -->|"read-only"| worker
+    class U ext
+    class U2 ext
+    class SS k8s
+    class HS k8s
+    class G step
+    class CT step
+    class PX step
+    class R eng
+    class CM store
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

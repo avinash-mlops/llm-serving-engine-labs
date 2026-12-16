@@ -1,0 +1,48 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    subgraph p1["1️⃣ Download at startup"]
+        direction LR
+        A1["🤗 HF Hub"] --> B1["🚀 server pod<br/>downloads every start"]
+    end
+    subgraph p2["2️⃣ Init container"]
+        direction LR
+        A2[("🪣 S3 / GCS")] --> C2["⬇️ init container"] --> D2["📂 emptyDir"] --> B2["🚀 server"]
+    end
+    subgraph p3["3️⃣ Pre-loaded PVC: these labs"]
+        direction LR
+        A3["⬇️ Job runs once"] --> D3[("💾 PVC")] --> B3["🚀 server<br/>read-only mount"]
+    end
+    subgraph p4["4️⃣ OCI image"]
+        direction LR
+        A4["🐳 model image<br/>in a registry"] --> B4["🚀 server<br/>shares the files"]
+    end
+    subgraph p5["5️⃣ Bucket as folder"]
+        direction LR
+        A5[("🪣 S3")] --> C5["🔌 CSI driver mount"] --> B5["🚀 server"]
+    end
+    p1 ~~~ p2 ~~~ p3 ~~~ p4 ~~~ p5
+    class A1 ext
+    class B1 eng
+    class A2 store
+    class C2 k8s
+    class D2 store
+    class B2 eng
+    class A3 k8s
+    class D3 store
+    class B3 eng
+    class A4 store
+    class B4 eng
+    class A5 store
+    class C5 k8s
+    class B5 eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

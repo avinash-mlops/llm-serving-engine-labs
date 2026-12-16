@@ -1,0 +1,22 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    A["🤗 Original model<br/>safetensors, bfloat16<br/>16 bits per weight"] -->|"convert_hf_to_gguf.py"| B["📦 GGUF fp16<br/>1,207 MB"]
+    B -->|"llama-quantize Q8_0"| C["644 MB<br/>almost no loss"]
+    B -->|"llama-quantize Q4_K_M"| D["⭐ 468 MB<br/>this lab"]
+    B -->|"llama-quantize Q2_K"| E["395 MB<br/>clear quality loss"]
+    class A ext
+    class B store
+    class C step
+    class E step
+    class D hot
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

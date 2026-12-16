@@ -1,0 +1,15 @@
+---
+config:
+  look: classic
+  theme: base
+---
+sequenceDiagram
+    participant C as 💻 curl
+    participant PF as 🔌 port-forward
+    participant S as 🔀 Service vllm
+    participant V as 🚀 vLLM pod
+    C->>PF: POST localhost:8000/v1/chat/completions
+    PF->>S: forwards the request
+    S->>V: sends to a Ready pod
+    V->>V: chat template, tokenize, generate, detokenize
+    V-->>C: JSON answer with usage (token counts)

@@ -1,0 +1,94 @@
+# vLLM serving Qwen2.5-0.5B-Instruct on CPU, as a plain Deployment + Service.
+# The model files come from the model-store volume filled by setup,
+# so this pod never talks to the internet to get the model.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: llm-lab
+  labels:
+    app: vllm
+spec:
+  replicas: 1
+  # Stop the old pod before starting the new one. A rolling update would need room
+  # for two model servers at once, which a laptop (or a single GPU) does not have.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      # Kubernetes adds env vars like VLLM_PORT=tcp://10.96.x.x:8000 for a Service named "vllm".
+      # vLLM reads VLLM_PORT as its own setting and crashes. Turn those env vars off.
+      enableServiceLinks: false
+      containers:
+        - name: vllm
+          # Official CPU build of vLLM. One tag works on Intel/AMD (amd64) and Apple Silicon (arm64).
+          # Always pin a version in real deployments; "latest" changes under you.
+          image: vllm/vllm-openai-cpu:v0.35.0
+          args:
+            - /models/Qwen2.5-0.5B-Instruct               # the model: a folder path, not a Hub name
+            - --served-model-name=qwen2.5-0.5b-instruct    # the name clients send in "model"
+            - --dtype=float32                              # safest on every CPU; GPUs use bfloat16/float16
+            - --max-model-len=2048                         # longest prompt + answer, in tokens
+            - --max-num-seqs=4                             # how many requests are batched together
+            - --enforce-eager                              # skip graph compilation: less RAM, faster start
+            - --kv-cache-memory-bytes=536870912            # 512 MiB of RAM for the KV cache: about 20,000 tokens for this model
+            - --port=8000
+          env:
+            - name: HF_HUB_OFFLINE             # proves the model is read from disk, never downloaded
+              value: "1"
+            - name: VLLM_CPU_OMP_THREADS_BIND  # let vLLM pick which CPU cores to use
+              value: "auto"
+          ports:
+            - name: http
+              containerPort: 8000
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+          resources:
+            requests:
+              cpu: "2"
+              memory: 3Gi
+            limits:
+              memory: 6Gi
+          # The model takes a while to load. Until /health answers, the Service sends no traffic here.
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60       # up to 10 minutes to start
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+            failureThreshold: 3
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+        - name: shm                    # shared memory used by PyTorch worker processes
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  namespace: llm-lab
+spec:
+  selector:
+    app: vllm
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

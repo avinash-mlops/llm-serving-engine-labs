@@ -1,0 +1,58 @@
+# vLLM on one NVIDIA GPU. Compare with ../../02-vllm/manifests/vllm.yaml (CPU).
+# Needs a GPU node with the NVIDIA device plugin (see README, "GPU node prerequisites").
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-gpu
+  namespace: llm-lab
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: vllm-gpu}
+  template:
+    metadata:
+      labels: {app: vllm-gpu}
+    spec:
+      enableServiceLinks: false
+      tolerations:                                   # GPU nodes are usually tainted so only GPU pods land there
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.35.0            # GPU image (CUDA) instead of vllm-openai-cpu
+          args:
+            - /models/Qwen2.5-0.5B-Instruct
+            - --served-model-name=qwen2.5-0.5b-instruct
+            - --dtype=bfloat16                       # native GPU format, half the memory of float32
+            - --max-model-len=8192
+            - --gpu-memory-utilization=0.90          # use 90% of GPU memory for weights + KV cache
+          ports:
+            - {name: http, containerPort: 8000}
+          resources:
+            limits:
+              nvidia.com/gpu: 1                      # ask the scheduler for one whole GPU
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: model-store}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-gpu
+  namespace: llm-lab
+spec:
+  selector: {app: vllm-gpu}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

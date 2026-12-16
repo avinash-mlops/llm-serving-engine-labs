@@ -1,0 +1,29 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    S["🛠️ setup<br/>cluster + model<br/>run once"] --> L1["📚 01 Model basics<br/>registries, files, formats"]
+    S --> L2["🚀 02 vLLM<br/>engine on plain K8s"]
+    L2 --> L3["🧩 03 KServe<br/>platform: one object"]
+    L2 --> L4["🦙 04 llama.cpp<br/>GGUF, 4-bit, CPU"]
+    L3 --> L5["🟩 05 Triton<br/>model repository"]
+    L3 --> L6["☀️ 06 Ray Serve<br/>RayService, KubeRay"]
+    L5 --> L7["⚡ 07 GPU engines<br/>vLLM GPU, SGLang, TensorRT-LLM"]
+    L6 --> L7
+    class S ext
+    class L1 store
+    class L2 eng
+    class L3 k8s
+    class L4 eng
+    class L5 eng
+    class L6 k8s
+    class L7 hot
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

@@ -1,0 +1,13 @@
+---
+config:
+  look: classic
+  theme: base
+---
+sequenceDiagram
+    participant T as 🟩 Triton server
+    participant M as 🐍 model.py
+    T->>M: initialize(args) once at load
+    M->>M: load tokenizer and weights from /models
+    T->>M: execute(requests) for each batch
+    M->>M: text_input to chat template, tokenize, generate, decode
+    M-->>T: InferenceResponse with text_output

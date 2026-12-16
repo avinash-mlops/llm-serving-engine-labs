@@ -1,0 +1,31 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    A["📨 HTTP request<br/>/v1/chat/completions"] --> B["💬 Chat template<br/>messages to prompt text"]
+    B --> C["🔢 Tokenizer<br/>text to token ids"]
+    C --> D["🗂️ Scheduler<br/>continuous batching"]
+    D --> E["🧠 Model forward pass<br/>weights in RAM"]
+    E <--> F[("📄 KV cache<br/>paged memory")]
+    E --> G["🎲 Sampling<br/>pick next token"]
+    G -->|"repeat until stop<br/>or max_tokens"| D
+    G --> H["🔤 Detokenizer<br/>token ids to text"]
+    H --> I["📤 HTTP response<br/>or stream"]
+    class A ext
+    class I ext
+    class B step
+    class C step
+    class G step
+    class H step
+    class D k8s
+    class E hot
+    class F store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

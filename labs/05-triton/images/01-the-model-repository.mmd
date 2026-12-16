@@ -1,0 +1,24 @@
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    R["📁 /model_repository"] --> M["📁 qwen<br/>model name"]
+    M --> C["📝 config.pbtxt<br/>backend, inputs, outputs"]
+    M --> V["📁 1<br/>version number"]
+    V --> P["🐍 model.py<br/>Python backend code"]
+    P -.->|"loads weights from"| W[("💾 /models/Qwen2.5-0.5B-Instruct<br/>PVC model-store")]
+    class R store
+    class M store
+    class V store
+    class C step
+    class P eng
+    class W store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222

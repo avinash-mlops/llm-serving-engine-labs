@@ -1,0 +1,20 @@
+# A tiny pod that only mounts the model-store volume, so you can look inside it:
+#   kubectl -n llm-lab exec model-browser -- ls -lh /models/Qwen2.5-0.5B-Instruct
+apiVersion: v1
+kind: Pod
+metadata:
+  name: model-browser
+  namespace: llm-lab
+spec:
+  containers:
+    - name: shell
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - name: models
+          mountPath: /models
+          readOnly: true
+  volumes:
+    - name: models
+      persistentVolumeClaim:
+        claimName: model-store

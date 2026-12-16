@@ -1,0 +1,18 @@
+---
+config:
+  look: classic
+  theme: base
+---
+sequenceDiagram
+    participant Y as 📝 You
+    participant K as 🤖 KubeRay operator
+    participant H as 👑 Head pod
+    participant W as 👷 Worker pod
+    Y->>K: kubectl apply RayService qwen
+    K->>H: create head pod
+    K->>W: create worker pod
+    W->>W: init container installs torch + transformers
+    W->>H: join the Ray cluster
+    K->>H: submit serveConfigV2 to the dashboard API
+    H->>W: start replica QwenChat, load the model
+    K->>Y: RayService Ready, Service qwen-serve-svc points to the cluster
