@@ -1,5 +1,7 @@
 # 🤖 LLM Serving Engine Labs
 
+**Authored by [Rajinikanth Vadla](https://github.com/rajinikanthvadla-ai)**
+
 Take one real Hugging Face model and serve it on Kubernetes with every major LLM serving engine and platform: **vLLM, KServe, llama.cpp, NVIDIA Triton, Ray Serve**, plus how **SGLang** and **TensorRT-LLM** work on GPUs.
 
 Everything runs on **your laptop** in a local **kind** cluster, on **CPU**. No cloud account, no GPU.
@@ -94,3 +96,7 @@ Each lab sends the same request (`Explain Kubernetes in two short sentences.`), 
 - SGLang: https://docs.sglang.io/
 - TensorRT-LLM: https://nvidia.github.io/TensorRT-LLM/
 - kind: https://kind.sigs.k8s.io/
+
+---
+
+© 2026 Rajinikanth Vadla. Authored and maintained by [Rajinikanth Vadla](https://github.com/rajinikanthvadla-ai).
