@@ -23,11 +23,17 @@ Deploy **vLLM** as a plain Kubernetes **Deployment + Service**, serving the Hugg
 From the repository root:
 ```bash
 cd labs/02-vllm
-./scripts/01-deploy.sh     # deploy and wait until ready
-./scripts/02-test.sh       # send real requests
-./scripts/03-cleanup.sh    # remove it (the model stays for the next lab)
+./scripts/01-deploy.sh     # deploy vLLM and the chat UI; wait until both are ready
+./scripts/02-test.sh       # run API checks and open both port-forwards
+```
+While `02-test.sh` remains running, open `http://localhost:8080` in your browser. Press Ctrl-C to stop both tunnels, then run cleanup:
+```bash
+./scripts/03-cleanup.sh    # remove UI and vLLM (the downloaded model stays)
 ```
 The rest of this page explains each step.
+
+The chat UI is served by Nginx in the cluster and proxies `/api/` requests to the vLLM Service. `02-test.sh` starts both the vLLM API tunnel (default `localhost:8000`) and the UI tunnel (`localhost:8080`), runs the API checks, and keeps both tunnels open for browser testing. The browser uses only the UI tunnel, so no browser CORS configuration is needed. The model server must be ready and running while chatting. Override the local ports with `PORT` and `UI_PORT` if needed.
+
 
 ---
 
@@ -213,7 +219,7 @@ INFO:     10.244.0.1:57514 - "GET /health HTTP/1.1" 200 OK
 ```bash
 ./scripts/02-test.sh
 ```
-The script opens a tunnel (`kubectl port-forward svc/vllm 8000:8000`) and sends four requests.
+The script opens tunnels to the vLLM API (`localhost:8000`) and chat UI (`localhost:8080`), sends the API checks, and stays running so you can try the UI in a browser. Press Ctrl-C to close both tunnels.
 
 ![step 3 send requests](images/04-step-3-send-requests.png)
 
@@ -308,7 +314,7 @@ Removes the Deployment and Service. The cluster and the model stay for the next 
 | Pod `Pending`, `Insufficient memory` or `Insufficient cpu` | Docker has too little memory or CPU (needs 4 CPUs, 8 GB), or another lab is still running. `kubectl -n llm-lab get pods` and clean up |
 | `OOMKilled` | Docker has less than 8 GB. Raise it, or lower `--max-model-len` to 1024 |
 | `No such file or directory: /models/Qwen2.5-0.5B-Instruct` | Setup step 5 did not run. Run `../../setup/scripts/02-download-model.sh` |
-| `Unable to listen on port 8000` | Another program uses port 8000. Run `PORT=8001 ./scripts/02-test.sh` |
+| `Unable to listen on a local port` | Another program uses port 8000 or 8080. Change the API port with `PORT=8001 ./scripts/02-test.sh` or the UI port with `UI_PORT=8081 ./scripts/02-test.sh` |
 | `404 The model ... does not exist` | The `model` field must match `--served-model-name`: `qwen2.5-0.5b-instruct` |
 | `CrashLoopBackOff` | Read the reason: `kubectl -n llm-lab logs deploy/vllm --previous`, then check the three traps above |
 
