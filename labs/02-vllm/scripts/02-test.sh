@@ -1,15 +1,49 @@
 #!/usr/bin/env bash
-# Opens a tunnel to the vLLM Service and sends real requests to the OpenAI-compatible API.
+# Starts vLLM and chat UI tunnels, tests the OpenAI-compatible API, then leaves
+# both tunnels running so the UI can be tried in a browser. Press Ctrl-C to stop.
 set -euo pipefail
 
+NAMESPACE="llm-lab"
 PORT="${PORT:-8000}"
-kubectl -n llm-lab port-forward svc/vllm "$PORT:8000" >/dev/null &
-PF=$!
-trap 'kill $PF 2>/dev/null || true' EXIT
+UI_PORT="${UI_PORT:-8080}"
+PF_PIDS=()
 
-# wait until the tunnel answers
-for _ in $(seq 1 30); do curl -sf "http://localhost:$PORT/health" >/dev/null && break; sleep 1; done
+cleanup() {
+  for pid in "${PF_PIDS[@]}"; do
+    kill "$pid" 2>/dev/null || true
+  done
+  for pid in "${PF_PIDS[@]}"; do
+    wait "$pid" 2>/dev/null || true
+  done
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
 
+kubectl -n "$NAMESPACE" port-forward svc/vllm "$PORT:8000" >/dev/null 2>&1 &
+VLLM_PF=$!
+PF_PIDS+=("$VLLM_PF")
+kubectl -n "$NAMESPACE" port-forward svc/vllm-chat-ui "$UI_PORT:80" >/dev/null 2>&1 &
+UI_PF=$!
+PF_PIDS+=("$UI_PF")
+
+wait_for_url() {
+  local url="$1"
+  local label="$2"
+  for _ in $(seq 1 60); do
+    if curl -sf "$url" >/dev/null; then
+      echo "$label tunnel is ready: $url"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "ERROR: $label tunnel did not become ready at $url" >&2
+  return 1
+}
+
+wait_for_url "http://localhost:$PORT/health" "vLLM"
+wait_for_url "http://localhost:$UI_PORT/" "Chat UI"
+
+echo
 echo "=== GET /v1/models: which model is this server serving? ==="
 curl -s "http://localhost:$PORT/v1/models" | jq '.data[] | {id, root, max_model_len}'
 
@@ -39,3 +73,12 @@ echo
 echo
 echo "=== GET /metrics: a few of the Prometheus metrics vLLM exposes ==="
 curl -s "http://localhost:$PORT/metrics" | grep -E '^vllm:(num_requests_running|prompt_tokens_total|generation_tokens_total)' || true
+
+echo
+echo "Both tunnels are running. Open http://localhost:$UI_PORT to try the chat UI."
+echo "Press Ctrl-C to stop both port-forwards."
+while kill -0 "$VLLM_PF" 2>/dev/null && kill -0 "$UI_PF" 2>/dev/null; do
+  sleep 1
+done
+echo "A port-forward exited; stopping the test script." >&2
+exit 1

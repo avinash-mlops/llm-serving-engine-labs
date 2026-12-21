@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
-# Deploys vLLM and waits until the model is loaded and the server is ready.
+# Deploy vLLM and the lightweight chat UI, then print the local UI URL.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-kubectl apply -f manifests/vllm.yaml
+NAMESPACE="llm-lab"
 
-echo "First run pulls a ~2 GB image, then loads the model. This can take 5 to 10 minutes."
-echo "To watch it live in another terminal:  kubectl -n llm-lab logs -f deploy/vllm"
-kubectl -n llm-lab rollout status deploy/vllm --timeout=20m
-kubectl -n llm-lab get pods -l app=vllm -o wide
+kubectl apply -f manifests/vllm.yaml
+kubectl -n "$NAMESPACE" rollout status deployment/vllm --timeout=10m
+
+kubectl apply -f manifests/ui_deployment.yaml
+kubectl -n "$NAMESPACE" rollout status deployment/vllm-chat-ui --timeout=3m
+
+cat <<'MESSAGE'
+
+The vLLM server and chat UI are deployed.
+In another terminal, start the UI tunnel:
+  kubectl -n llm-lab port-forward svc/vllm-chat-ui 8080:80
+Then open:
+  http://localhost:8080
+
+Keep vLLM running while chatting. Stop the UI tunnel with Ctrl-C when finished.
+MESSAGE
