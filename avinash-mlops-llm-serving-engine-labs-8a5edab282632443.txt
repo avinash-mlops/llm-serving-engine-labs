@@ -1,0 +1,4201 @@
+Directory structure:
+└── avinash-mlops-llm-serving-engine-labs/
+    ├── README.md
+    ├── images/
+    │   └── 01-course-map.mmd
+    ├── labs/
+    │   ├── 01-model-basics/
+    │   │   ├── README.md
+    │   │   ├── images/
+    │   │   │   ├── 01-part-1-the-big-picture.mmd
+    │   │   │   ├── 02-part-2-where-trained-models-are-stored.mmd
+    │   │   │   └── 03-part-5-how-kubernetes-gets-the-model-int.mmd
+    │   │   ├── manifests/
+    │   │   │   └── model-browser.yaml
+    │   │   └── scripts/
+    │   │       └── 01-inspect-model.sh
+    │   ├── 02-vllm/
+    │   │   ├── README.md
+    │   │   ├── images/
+    │   │   │   ├── 01-inside-vllm-from-a-request-to-tokens.mmd
+    │   │   │   ├── 02-what-we-deploy.mmd
+    │   │   │   ├── 03-6-probes-the-most-important-part-for-llm.mmd
+    │   │   │   └── 04-step-3-send-requests.mmd
+    │   │   ├── manifests/
+    │   │   │   └── vllm.yaml
+    │   │   └── scripts/
+    │   │       ├── 01-deploy.sh
+    │   │       ├── 02-test.sh
+    │   │       └── 03-cleanup.sh
+    │   ├── 03-kserve/
+    │   │   ├── README.md
+    │   │   ├── images/
+    │   │   │   ├── 01-how-one-object-becomes-a-running-server.mmd
+    │   │   │   ├── 02-1-install-kserve-one-time.mmd
+    │   │   │   └── 03-4-test.mmd
+    │   │   ├── manifests/
+    │   │   │   └── qwen-isvc.yaml
+    │   │   └── scripts/
+    │   │       ├── 01-install-kserve.sh
+    │   │       ├── 02-deploy.sh
+    │   │       ├── 03-test.sh
+    │   │       ├── 04-cleanup.sh
+    │   │       └── 05-uninstall-kserve.sh
+    │   ├── 04-llamacpp/
+    │   │   ├── README.md
+    │   │   ├── images/
+    │   │   │   ├── 01-what-llama-cpp-and-gguf-are.mmd
+    │   │   │   └── 02-what-we-deploy.mmd
+    │   │   ├── manifests/
+    │   │   │   ├── download-gguf-job.yaml
+    │   │   │   └── llamacpp.yaml
+    │   │   └── scripts/
+    │   │       ├── 01-download-gguf.sh
+    │   │       ├── 02-deploy.sh
+    │   │       ├── 03-test.sh
+    │   │       └── 04-cleanup.sh
+    │   ├── 05-triton/
+    │   │   ├── README.md
+    │   │   ├── images/
+    │   │   │   ├── 01-the-model-repository.mmd
+    │   │   │   ├── 02-what-we-deploy.mmd
+    │   │   │   └── 03-2-the-python-backend-code.mmd
+    │   │   ├── manifests/
+    │   │   │   └── triton.yaml
+    │   │   ├── model_repository/
+    │   │   │   └── qwen/
+    │   │   │       ├── config.pbtxt
+    │   │   │       └── 1/
+    │   │   │           └── model.py
+    │   │   └── scripts/
+    │   │       ├── 01-deploy.sh
+    │   │       ├── 02-test.sh
+    │   │       └── 03-cleanup.sh
+    │   ├── 06-ray-serve/
+    │   │   ├── README.md
+    │   │   ├── app/
+    │   │   │   └── qwen_app.py
+    │   │   ├── images/
+    │   │   │   ├── 01-what-we-deploy.mmd
+    │   │   │   └── 02-3-how-a-deploy-happens.mmd
+    │   │   ├── manifests/
+    │   │   │   └── rayservice.yaml
+    │   │   └── scripts/
+    │   │       ├── 01-install-kuberay.sh
+    │   │       ├── 02-deploy.sh
+    │   │       ├── 03-test.sh
+    │   │       ├── 04-dashboard.sh
+    │   │       └── 05-cleanup.sh
+    │   └── 07-gpu-engines/
+    │       ├── README.md
+    │       ├── images/
+    │       │   ├── 01-gpu-node-prerequisites.mmd
+    │       │   └── 02-compile-an-engine.mmd
+    │       └── manifests/
+    │           ├── sglang.yaml
+    │           ├── tensorrt-llm.yaml
+    │           └── vllm-gpu.yaml
+    └── setup/
+        ├── README.md
+        ├── kind-cluster.yaml
+        ├── images/
+        │   └── 01-what-setup-builds.mmd
+        ├── manifests/
+        │   ├── download-model-job.yaml
+        │   └── model-store.yaml
+        └── scripts/
+            ├── 00-check-prerequisites.sh
+            ├── 01-create-cluster.sh
+            ├── 02-download-model.sh
+            ├── 03-prepull-images.sh
+            └── 99-delete-cluster.sh
+
+================================================
+FILE: README.md
+================================================
+# 🤖 LLM Serving Engine Labs
+
+**Authored by [Rajinikanth Vadla](https://github.com/rajinikanthvadla-ai)**
+
+Take one real Hugging Face model and serve it on Kubernetes with every major LLM serving engine and platform: **vLLM, KServe, llama.cpp, NVIDIA Triton, Ray Serve**, plus how **SGLang** and **TensorRT-LLM** work on GPUs.
+
+Everything runs on **your laptop** in a local **kind** cluster, on **CPU**. No cloud account, no GPU.
+
+| | |
+|---|---|
+| 🧠 **Model** | [`Qwen/Qwen2.5-0.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct): small, fast on CPU, real chat model |
+| ☸️ **Cluster** | One kind cluster named `llm-lab`, created once and reused by every lab |
+| 💻 **Runs on** | Mac (Intel or Apple Silicon), Windows 10/11 (Git Bash), Linux |
+| 🐳 **Needs** | Docker Desktop with **4 CPUs and 8 GB memory**, plus kind, kubectl, helm, jq |
+
+---
+
+## 🗺️ Course map
+
+![course map](images/01-course-map.png)
+
+| # | Lab | What you learn | Time | Status |
+|---|---|---|---|---|
+| 🛠️ | [setup](./setup/) | Create the kind cluster, download the model once into a shared volume | 10 min | ✅ Tested |
+| 📚 | [01-model-basics](./labs/01-model-basics/) | Where trained models are stored (registries), what files a model has, file formats (safetensors, GGUF, ONNX, TensorRT engine, `.mar`), how pods get model files | 40 min | ✅ Tested |
+| 🚀 | [02-vllm](./labs/02-vllm/) | Serve an LLM with a plain Deployment + Service. OpenAI API, probes, memory, three real deployment traps | 30 min | ✅ Tested |
+| 🧩 | [03-kserve](./labs/03-kserve/) | The same model as one `InferenceService`. CRDs, controllers, `storageUri`, serving runtimes | 40 min | ✅ Tested |
+| 🦙 | [04-llamacpp](./labs/04-llamacpp/) | Quantization and GGUF. Same model in 600 MB of RAM instead of 6 GB | 20 min | ✅ Tested |
+| 🟩 | [05-triton](./labs/05-triton/) | NVIDIA Triton: model repository, `config.pbtxt`, Python backend | 40 min | ✅ Tested |
+| ☀️ | [06-ray-serve](./labs/06-ray-serve/) | Ray Serve on KubeRay: `RayService`, head and workers, Ray Dashboard | 40 min | ✅ Tested |
+| ⚡ | [07-gpu-engines](./labs/07-gpu-engines/) | What changes on GPUs. SGLang and TensorRT-LLM, with ready manifests | 30 min | 📖 Reference (needs a GPU) |
+
+---
+
+## ⚡ Start here
+
+```bash
+git clone https://github.com/rajinikanthvadla-ai/llm-serving-engine-labs.git
+cd llm-serving-engine-labs
+chmod +x setup/scripts/*.sh labs/*/scripts/*.sh
+
+./setup/scripts/00-check-prerequisites.sh
+./setup/scripts/01-create-cluster.sh
+./setup/scripts/02-download-model.sh
+
+cd labs/02-vllm
+./scripts/01-deploy.sh
+./scripts/02-test.sh
+```
+Full instructions, including how to install the tools on Mac and Windows: **[setup/README.md](./setup/)**.
+
+🪟 **Windows:** run every command in **Git Bash**, not PowerShell.
+
+---
+
+## 🧭 How every lab is organized
+
+```
+labs/02-vllm/
+├── README.md        👈 explanation, step-by-step commands, expected output, references
+├── manifests/       📄 the Kubernetes YAML, commented line by line
+├── images/          🖼️ the diagrams (PNG) and their editable source (.mmd). Open a .mmd in draw.io with Arrange > Insert > Advanced > Mermaid
+└── scripts/         ▶️ numbered scripts: 01-deploy.sh, 02-test.sh, 03-cleanup.sh
+```
+
+**Rules for a smooth run:**
+1. 🛠️ Run [setup](./setup/) once. Every lab uses the same cluster and the same model.
+2. 1️⃣ Run **one model server at a time**. Each lab ends with a cleanup script that frees the memory.
+3. 🔢 Run the scripts in number order. Each one prints what to expect.
+4. ⏬ Large images download on first use. To avoid waiting, run `./setup/scripts/03-prepull-images.sh` before class.
+
+## ⚖️ All engines, same question
+
+Each lab sends the same request (`Explain Kubernetes in two short sentences.`), so the results can be compared:
+
+| Lab | Engine | Model format | Pod memory limit | API |
+|---|---|---|---|---|
+| 02 | vLLM | safetensors (float32 in RAM) | 6 GiB | OpenAI `/v1/...` |
+| 03 | KServe Hugging Face server (Transformers) | safetensors | 5 GiB | KServe `/v1/models` + OpenAI `/openai/v1/...` |
+| 04 | llama.cpp | GGUF Q4_K_M | 1 GiB (uses ~600 MiB) | OpenAI `/v1/...` |
+| 05 | Triton + Python backend (Transformers) | safetensors | 5 GiB | KServe v2 `/v2/models/...` |
+| 06 | Ray Serve (Transformers) | safetensors | 4 GiB worker | Custom FastAPI `/v1/chat/completions` |
+
+## 🧹 Remove everything
+```bash
+./setup/scripts/99-delete-cluster.sh
+```
+
+## 📚 Main references
+- vLLM: https://docs.vllm.ai/
+- KServe: https://kserve.github.io/website/
+- llama.cpp: https://github.com/ggml-org/llama.cpp
+- NVIDIA Triton Inference Server: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/
+- Ray Serve: https://docs.ray.io/en/latest/serve/index.html
+- KubeRay: https://docs.ray.io/en/latest/cluster/kubernetes/index.html
+- SGLang: https://docs.sglang.io/
+- TensorRT-LLM: https://nvidia.github.io/TensorRT-LLM/
+- kind: https://kind.sigs.k8s.io/
+
+---
+
+© 2026 Rajinikanth Vadla. Authored and maintained by [Rajinikanth Vadla](https://github.com/rajinikanthvadla-ai).
+
+
+
+================================================
+FILE: images/01-course-map.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    S["🛠️ setup<br/>cluster + model<br/>run once"] --> L1["📚 01 Model basics<br/>registries, files, formats"]
+    S --> L2["🚀 02 vLLM<br/>engine on plain K8s"]
+    L2 --> L3["🧩 03 KServe<br/>platform: one object"]
+    L2 --> L4["🦙 04 llama.cpp<br/>GGUF, 4-bit, CPU"]
+    L3 --> L5["🟩 05 Triton<br/>model repository"]
+    L3 --> L6["☀️ 06 Ray Serve<br/>RayService, KubeRay"]
+    L5 --> L7["⚡ 07 GPU engines<br/>vLLM GPU, SGLang, TensorRT-LLM"]
+    L6 --> L7
+    class S ext
+    class L1 store
+    class L2 eng
+    class L3 k8s
+    class L4 eng
+    class L5 eng
+    class L6 k8s
+    class L7 hot
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/01-model-basics/README.md
+================================================
+# 📚 Lab 01: Model basics: registries, files, formats, loading
+
+What happens to an LLM after training: **where** it is stored, **which files** it is made of, and **how Kubernetes gets those files** into a running pod. Then you open the real model files in the cluster and read them.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 40 minutes (mostly concepts, one script) |
+| ✅ **Before you start** | [setup](../../setup/) done |
+
+## 🎯 What you will learn
+
+- ✅ The path of a model from training to a running API
+- ✅ Model registries companies use: Hugging Face Hub, S3, MLflow, cloud registries, OCI registries
+- ✅ Every file in a Hugging Face model folder and what it is for
+- ✅ Model file formats: safetensors, `.bin`, GGUF, ONNX, TensorRT engine, `.mar` and more
+- ✅ Five ways Kubernetes loads a model into a pod
+
+## ⚡ Quick run
+```bash
+cd labs/01-model-basics
+./scripts/01-inspect-model.sh   # open the real model files in the cluster
+```
+
+---
+
+## 🗺️ Part 1: The big picture
+
+![part 1 the big picture](images/01-part-1-the-big-picture.png)
+
+Training produces a **folder of files**, not a program. A serving engine reads that folder, loads the weights into memory (RAM on CPU, VRAM on GPU), and answers requests over HTTP.
+
+---
+
+## 🏛️ Part 2: Where trained models are stored
+
+| Where | What it is | When companies use it |
+|---|---|---|
+| **Hugging Face Hub** (huggingface.co) | Git-based model hosting. Public, private, or Enterprise Hub | Open models (Llama, Qwen, Mistral) and team sharing |
+| **Object storage**: Amazon S3, Google Cloud Storage, Azure Blob, MinIO | A bucket with the model folder copied into it | The most common production source. Cheap, close to the cluster, access controlled by IAM |
+| **MLflow Model Registry** | Versions with stages like Staging and Production, with files kept in S3/GCS | Teams that track experiments and promote models |
+| **Cloud ML registries**: SageMaker Model Registry, Vertex AI Model Registry, Azure ML Registry | Managed versions, approvals and lineage | Teams that stay inside one cloud |
+| **OCI container registries**: Amazon ECR, GHCR, Docker Hub, Harbor | The model packed as an image (KServe Modelcar, KitOps ModelKit) | Version models exactly like code, reuse existing image pipelines |
+| **Artifact proxies**: JFrog Artifactory, Sonatype Nexus | A company mirror of the Hugging Face Hub | Companies that block direct internet access |
+| **Vendor catalogs**: NVIDIA NGC, Ollama library | Pre-built and pre-optimized models | Ready-made TensorRT engines or GGUF files |
+
+A common setup in companies:
+
+![part 2 where trained models are stored](images/02-part-2-where-trained-models-are-stored.png)
+
+---
+
+## 📁 Part 3: What files a model has
+
+This is the exact model used in all labs: `Qwen/Qwen2.5-0.5B-Instruct` (0.5 billion parameters).
+
+```
+Qwen2.5-0.5B-Instruct/
+├── model.safetensors        942 MB   the weights (all the learned numbers)
+├── config.json              659 B    the architecture: layers, heads, hidden size, vocab size
+├── generation_config.json   242 B    default sampling: temperature, top_p, stop tokens
+├── tokenizer.json           6.7 MB   how text is split into token ids
+├── tokenizer_config.json    7.1 KB   tokenizer settings and the chat template
+├── vocab.json               2.6 MB   token text -> token id (used by older tokenizer code)
+├── merges.txt               1.6 MB   BPE merge rules (used by older tokenizer code)
+├── README.md, LICENSE                the model card and license
+```
+
+Why the size makes sense: about 494 million parameters x 2 bytes each (bfloat16) = about 1 GB.
+
+What each file is for:
+- **Weights** are useless without **config.json**. The engine reads the config first to build an empty network of the right shape, then fills it with the weights.
+- **The tokenizer** turns your text into numbers before the model runs, and turns numbers back into text after.
+- **The chat template** (inside `tokenizer_config.json`) turns a list of messages into the exact text format the model was trained on. Without it, `/v1/chat/completions` cannot work.
+- Bigger models split weights into **shards**: `model-00001-of-00004.safetensors` and so on, plus `model.safetensors.index.json`, which says which tensor is in which shard.
+
+---
+
+## 🧾 Part 4: Model file formats you will meet
+
+| Format | File names | What it is | Read by |
+|---|---|---|---|
+| **Safetensors** | `model.safetensors` | The standard today. A small JSON header, then raw tensors. Cannot run code when loaded | vLLM, SGLang, TGI, KServe, Transformers |
+| **PyTorch pickle** | `pytorch_model.bin`, `.pt`, `.pth` | The older format. Uses Python pickle, which **can run code on load**, so only load files you trust | Transformers, TorchServe |
+| **GGUF** | `qwen2.5-0.5b-instruct-q4_k_m.gguf` | One file holding weights, tokenizer and config, usually **quantized** (4-bit or 8-bit). Made for CPUs and laptops | llama.cpp, Ollama, LM Studio |
+| **ONNX** | `model.onnx` | A portable graph of operations, independent of the framework | Triton, ONNX Runtime |
+| **TensorRT engine** | `rank0.engine`, `model.plan` | Compiled for **one GPU model and one TensorRT version**. Fastest, least portable | TensorRT-LLM, Triton |
+| **TorchServe archive** | `model.mar` | A zip with the weights, a handler script and dependencies | TorchServe, KServe (PyTorch) |
+| **Quantized safetensors** | AWQ, GPTQ, FP8 variants | Safetensors with smaller numbers (4 or 8 bits) | vLLM, SGLang, TGI |
+| **Others** | OpenVINO (`.xml` + `.bin`), TF SavedModel (`saved_model.pb`), NeMo (`.nemo`), MLX | Framework or hardware specific | OpenVINO, TF Serving, NeMo, Apple MLX |
+
+Rule of thumb: **safetensors** for GPU servers, **GGUF** for CPU and edge, **TensorRT engines** for maximum NVIDIA speed.
+
+---
+
+## 🚚 Part 5: How Kubernetes gets the model into a pod
+
+A container image holds the serving engine (vLLM, Triton). The model is usually kept **outside** the image, because models are large and change more often than the engine.
+
+| # | Pattern | How it works | Good for | Watch out for |
+|---|---|---|---|---|
+| 1 | **Download at startup** | The engine gets a Hub name (`--model Qwen/...`) and downloads it when the pod starts | Demos | Every new pod downloads again. Slow start, depends on the internet |
+| 2 | **Init container from S3/GCS** | An init container copies the model from a bucket into an `emptyDir`, then the server starts. KServe calls this the *storage initializer* | Most production setups | Download time on every pod start |
+| 3 | **Pre-loaded volume (PVC)** | A Job copies the model into a PersistentVolume once. Every pod mounts it read-only | Fast restarts, many models | Shared access needs a ReadWriteMany volume (EFS, NFS) |
+| 4 | **Model as an OCI image** | The model is packed into an image and mounted next to the server (KServe Modelcar) | Strict versioning, air-gapped clusters | Very large images |
+| 5 | **Bucket mounted as a folder** | A CSI driver mounts S3 directly (Mountpoint for Amazon S3) | Large models on EKS | Read speed depends on the driver |
+
+![part 5 how kubernetes gets the model int](images/03-part-5-how-kubernetes-gets-the-model-int.png)
+
+**These labs use pattern 3.** A Kubernetes Job downloads the model into a PVC named `model-store`, and every lab mounts that PVC. You download once, and every server starts from local disk.
+
+---
+
+## 🔍 Part 6: Look inside the real model
+
+```bash
+cd labs/01-model-basics
+./scripts/01-inspect-model.sh
+```
+It starts a small `model-browser` pod (busybox) that mounts the same `model-store` volume read-only, and prints:
+1. the file list and sizes,
+2. `config.json` (look at `num_hidden_layers: 24`, `hidden_size: 896`, `torch_dtype: bfloat16`),
+3. `generation_config.json` (`temperature: 0.7`, `top_p: 0.8`),
+4. the first bytes of `model.safetensors`, which is plain JSON: tensor names, dtype `BF16` and shapes such as `[151936, 896]` (vocabulary size x hidden size),
+5. the start of the chat template (`<|im_start|>system ...`).
+
+Expected (start):
+```
+=== 1. Files and sizes ===
+-rw-r--r--    1 root     root         659 config.json
+-rw-r--r--    1 root     root         242 generation_config.json
+-rw-r--r--    1 root     root        1.6M merges.txt
+-rw-r--r--    1 root     root      942.3M model.safetensors
+-rw-r--r--    1 root     root        6.7M tokenizer.json
+-rw-r--r--    1 root     root        7.1K tokenizer_config.json
+-rw-r--r--    1 root     root        2.6M vocab.json
+
+=== 4. First bytes of model.safetensors: a JSON header listing every tensor ===
+{"__metadata__":{"format":"pt"},"model.embed_tokens.weight":{"dtype":"BF16","shape":[151936,896],"data_offsets":[0,272269312]}, ...
+```
+
+To explore on your own:
+```bash
+kubectl -n llm-lab exec -it model-browser -- sh
+ls -lh /models/Qwen2.5-0.5B-Instruct
+cat /models/Qwen2.5-0.5B-Instruct/config.json
+exit
+```
+Git Bash on Windows: if you pass a path like `/models/...` directly to `kubectl exec`, put `MSYS_NO_PATHCONV=1` in front of the command, or Git Bash rewrites it to `C:/Program Files/Git/models/...`.
+
+## 🧹 Cleanup
+```bash
+kubectl -n llm-lab delete pod model-browser
+```
+
+## 📚 References
+
+- kind quick start: https://kind.sigs.k8s.io/docs/user/quick-start/
+- Hugging Face CLI (`hf download`): https://huggingface.co/docs/huggingface_hub/guides/cli
+- The model card: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
+- Safetensors format: https://huggingface.co/docs/safetensors/index
+- GGUF format: https://huggingface.co/docs/hub/gguf
+- Chat templates: https://huggingface.co/docs/transformers/chat_templating
+- Kubernetes Persistent Volumes: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+- Kubernetes Jobs: https://kubernetes.io/docs/concepts/workloads/controllers/job/
+- KServe storage options (S3, GCS, PVC, hf://, OCI): https://kserve.github.io/website/docs/model-serving/storage/storage-containers
+- KServe Modelcar (model as OCI image): https://kserve.github.io/website/docs/model-serving/storage/providers/oci
+- MLflow Model Registry: https://mlflow.org/docs/latest/ml/model-registry/
+- Mountpoint for Amazon S3 CSI driver: https://github.com/awslabs/mountpoint-s3-csi-driver
+- KitOps ModelKits: https://kitops.org/docs/overview/
+- TorchServe model archiver (`.mar`): https://github.com/pytorch/serve/blob/master/model-archiver/README.md
+
+
+
+================================================
+FILE: labs/01-model-basics/images/01-part-1-the-big-picture.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    T["🏋️ Train or fine-tune<br/>GPU cluster<br/>PyTorch, JAX"] -->|"save"| F["📁 A folder of files<br/>weights + config + tokenizer"]
+    F -->|"push, version"| R["🏛️ Model registry<br/>HF Hub, S3, MLflow,<br/>ECR, Artifactory"]
+    R -->|"pull at deploy"| K["☸️ Kubernetes pod<br/>vLLM, KServe, Triton,<br/>Ray Serve, llama.cpp"]
+    K -->|"serve"| A["🔌 HTTP API<br/>/v1/chat/completions"]
+    class T ext
+    class F store
+    class R store
+    class K k8s
+    class A eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/01-model-basics/images/02-part-2-where-trained-models-are-stored.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    DS["👩‍🔬 Data science team"] -->|"push"| HF["🤗 HF Hub private<br/>or MLflow"]
+    HF -->|"approved version<br/>copied by CI"| S3[("🪣 S3 bucket<br/>models/qwen/v3")]
+    S3 -->|"pulled at pod start"| POD["☸️ Serving pod on EKS"]
+    class DS ext
+    class HF store
+    class S3 store
+    class POD k8s
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/01-model-basics/images/03-part-5-how-kubernetes-gets-the-model-int.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    subgraph p1["1️⃣ Download at startup"]
+        direction LR
+        A1["🤗 HF Hub"] --> B1["🚀 server pod<br/>downloads every start"]
+    end
+    subgraph p2["2️⃣ Init container"]
+        direction LR
+        A2[("🪣 S3 / GCS")] --> C2["⬇️ init container"] --> D2["📂 emptyDir"] --> B2["🚀 server"]
+    end
+    subgraph p3["3️⃣ Pre-loaded PVC: these labs"]
+        direction LR
+        A3["⬇️ Job runs once"] --> D3[("💾 PVC")] --> B3["🚀 server<br/>read-only mount"]
+    end
+    subgraph p4["4️⃣ OCI image"]
+        direction LR
+        A4["🐳 model image<br/>in a registry"] --> B4["🚀 server<br/>shares the files"]
+    end
+    subgraph p5["5️⃣ Bucket as folder"]
+        direction LR
+        A5[("🪣 S3")] --> C5["🔌 CSI driver mount"] --> B5["🚀 server"]
+    end
+    p1 ~~~ p2 ~~~ p3 ~~~ p4 ~~~ p5
+    class A1 ext
+    class B1 eng
+    class A2 store
+    class C2 k8s
+    class D2 store
+    class B2 eng
+    class A3 k8s
+    class D3 store
+    class B3 eng
+    class A4 store
+    class B4 eng
+    class A5 store
+    class C5 k8s
+    class B5 eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/01-model-basics/manifests/model-browser.yaml
+================================================
+# A tiny pod that only mounts the model-store volume, so you can look inside it:
+#   kubectl -n llm-lab exec model-browser -- ls -lh /models/Qwen2.5-0.5B-Instruct
+apiVersion: v1
+kind: Pod
+metadata:
+  name: model-browser
+  namespace: llm-lab
+spec:
+  containers:
+    - name: shell
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - name: models
+          mountPath: /models
+          readOnly: true
+  volumes:
+    - name: models
+      persistentVolumeClaim:
+        claimName: model-store
+
+
+
+================================================
+FILE: labs/01-model-basics/scripts/01-inspect-model.sh
+================================================
+#!/usr/bin/env bash
+# Opens the model-store volume and shows what a Hugging Face model is made of.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Git Bash on Windows rewrites paths like /models into C:/Program Files/Git/models. Turn that off.
+export MSYS_NO_PATHCONV=1
+
+M=/models/Qwen2.5-0.5B-Instruct
+kubectl apply -f manifests/model-browser.yaml
+kubectl -n llm-lab wait --for=condition=Ready pod/model-browser --timeout=120s
+
+run() { kubectl -n llm-lab exec model-browser -- "$@"; }
+
+echo; echo "=== 1. Files and sizes ==="
+run ls -lh "$M"
+
+echo; echo "=== 2. config.json: the model architecture ==="
+run cat "$M/config.json"
+
+echo; echo "=== 3. generation_config.json: default sampling settings ==="
+run cat "$M/generation_config.json"
+
+echo; echo "=== 4. First bytes of model.safetensors: a JSON header listing every tensor ==="
+run sh -c "head -c 400 $M/model.safetensors | tail -c 392"
+echo
+
+echo; echo "=== 5. The chat template inside tokenizer_config.json (first lines) ==="
+run sh -c "grep -o '\"chat_template\": \"[^\"]\{0,300\}' $M/tokenizer_config.json"
+
+
+
+================================================
+FILE: labs/02-vllm/README.md
+================================================
+# 🚀 Lab 02: Serve an LLM with vLLM on Kubernetes
+
+Deploy **vLLM** as a plain Kubernetes **Deployment + Service**, serving the Hugging Face model downloaded in [setup](../../setup/). Every moving part is a line of YAML you can read: no operator, no custom resources, no hidden steps.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 30 minutes (first run downloads a 1.8 GB image) |
+| ✅ **Before you start** | [setup](../../setup/) done: cluster `llm-lab` running, model in the `model-store` volume |
+| 💻 **Runs on** | Mac (Intel or Apple Silicon), Windows (Git Bash), Linux. CPU only, no GPU |
+
+## 🎯 What you will learn
+
+- ✅ What an inference engine is, and why vLLM is the most used one
+- ✅ How a Hugging Face model folder becomes an HTTP API (`/v1/chat/completions`)
+- ✅ Every Kubernetes setting an LLM server needs: image, args, volumes, memory, probes
+- ✅ Three real errors everyone hits on the first vLLM deployment, and the one-line fix for each
+- ✅ How to call the model with curl, streaming, and the OpenAI Python SDK
+
+---
+
+## ⚡ Quick run (copy and paste)
+
+From the repository root:
+```bash
+cd labs/02-vllm
+./scripts/01-deploy.sh     # deploy and wait until ready
+./scripts/02-test.sh       # send real requests
+./scripts/03-cleanup.sh    # remove it (the model stays for the next lab)
+```
+The rest of this page explains each step.
+
+---
+
+## 🧠 What vLLM is
+
+vLLM is an **inference engine**: a program that loads model weights into memory and generates text, with an HTTP server in front. It started at UC Berkeley and is now the most widely used open-source LLM server.
+
+| Idea | Meaning |
+|---|---|
+| 🔌 **OpenAI-compatible API** | Same endpoints as OpenAI: `/v1/models`, `/v1/chat/completions`, `/v1/completions`. Any OpenAI SDK or tool works by changing the base URL |
+| 📄 **PagedAttention** | Stores the KV cache (the model's memory of the text so far) in small pages, like an operating system manages RAM. Less waste, more requests at once |
+| 🔄 **Continuous batching** | New requests join the running batch at every step instead of waiting for the batch to finish. Much higher throughput |
+| 💻 **CPU build** | Same engine, same API, slower. Good for learning; production uses GPUs |
+
+### Inside vLLM: from a request to tokens
+
+![inside vllm from a request to tokens](images/01-inside-vllm-from-a-request-to-tokens.png)
+
+The model produces **one token per step**. The loop from Scheduler to Sampling runs once for every token of the answer. That is why long answers take longer, and why memory speed matters so much.
+
+---
+
+## 🏗️ What we deploy
+
+![what we deploy](images/02-what-we-deploy.png)
+
+| Object | Name | Purpose |
+|---|---|---|
+| Deployment | `vllm` | Runs one vLLM pod and recreates it if it dies |
+| Service | `vllm` | A stable address inside the cluster: `http://vllm.llm-lab:8000` |
+| PersistentVolumeClaim | `model-store` | Holds the model files (created in setup) |
+
+---
+
+## 📄 The manifest, block by block
+
+File: [`manifests/vllm.yaml`](./manifests/vllm.yaml). Open it next to this page.
+
+### 1️⃣ The image
+```yaml
+image: vllm/vllm-openai-cpu:v0.35.0
+```
+- The official **CPU** build. One tag covers Intel/AMD (amd64) and Apple Silicon (arm64).
+- On GPUs the image is `vllm/vllm-openai`.
+- 📌 Always pin a version. `latest` changes without warning, and a lab that worked yesterday breaks today.
+
+### 2️⃣ The engine arguments
+The image runs `vllm serve`. Everything in `args` is added after it:
+```yaml
+args:
+  - /models/Qwen2.5-0.5B-Instruct              # the model: a local folder, so nothing is downloaded
+  - --served-model-name=qwen2.5-0.5b-instruct  # the name clients put in "model"
+  - --dtype=float32                            # CPU-safe number format
+  - --max-model-len=2048                       # max prompt + answer length in tokens
+  - --max-num-seqs=4                           # max requests processed together
+  - --enforce-eager                            # skip graph compilation: less RAM, faster start
+  - --kv-cache-memory-bytes=536870912          # 512 MiB for the KV cache
+  - --port=8000
+```
+
+| Argument | Why |
+|---|---|
+| model path | Can be a Hub name (`Qwen/Qwen2.5-0.5B-Instruct`, downloaded on every new pod) or a folder (files already there). We use the folder |
+| `--dtype=float32` | The file stores weights in bfloat16 (2 bytes each). Not every laptop CPU handles bfloat16, so they become float32 (4 bytes): about 2 GB of RAM instead of 1 GB. GPUs keep `bfloat16` |
+| `--max-model-len` | The model supports 32,768 tokens, but each token in flight needs KV cache memory. A smaller limit means less memory |
+| `--max-num-seqs` | How many requests are generated together in one batch |
+| `--enforce-eager` | By default vLLM compiles the model at startup. That costs memory and time. On a small CPU pod, running it directly ("eager") is safer. GPUs keep compilation on |
+| `--kv-cache-memory-bytes` | One token of KV cache for this model = 24 layers x 2 (key + value) x 2 heads x 64 numbers x 4 bytes ≈ **24 KB**. So 512 MiB holds about **21,000 tokens**, more than 4 requests x 2,048 tokens |
+
+### 3️⃣ Environment variables
+```yaml
+HF_HUB_OFFLINE: "1"              # never download: proves the model is read from the volume
+VLLM_CPU_OMP_THREADS_BIND: auto  # vLLM decides which CPU cores to use
+```
+🔐 For gated models (Llama, Gemma) you would add `HF_TOKEN` from a Kubernetes Secret. Not needed here, because nothing is downloaded.
+
+### 4️⃣ Volumes
+```yaml
+volumeMounts:
+  - name: models
+    mountPath: /models
+    readOnly: true      # a server should never change its model files
+  - name: shm
+    mountPath: /dev/shm # shared memory for PyTorch worker processes
+```
+Containers get only 64 MB of `/dev/shm` by default. vLLM's processes talk through shared memory and need more, so a memory-backed `emptyDir` is mounted there.
+
+### 5️⃣ Resources
+```yaml
+requests: {cpu: "2", memory: 3Gi}   # the scheduler reserves this much
+limits:   {memory: 6Gi}             # the pod is killed (OOMKilled) above this
+```
+🧮 Memory budget:
+
+| Part | Size |
+|---|---|
+| Weights in float32 | ~2 GB |
+| KV cache | 0.5 GB |
+| 3 Python processes (API server, engine, worker) | ~2 GB |
+| File cache from reading `model.safetensors` | ~1 GB |
+| **Total** | **~5.5 GB, so the limit is 6 GiB** |
+
+There is no CPU limit on purpose: a CPU limit throttles token generation.
+
+### 6️⃣ Probes: the most important part for LLMs
+```yaml
+startupProbe:   {httpGet: {path: /health}, periodSeconds: 10, failureThreshold: 60}  # up to 10 min to start
+readinessProbe: {httpGet: {path: /health}, periodSeconds: 10}                        # traffic only when ready
+livenessProbe:  {httpGet: {path: /health}, periodSeconds: 30, failureThreshold: 3}   # restart if it hangs
+```
+
+![6 probes the most important part for llm](images/03-6-probes-the-most-important-part-for-llm.png)
+
+An LLM server needs minutes to start. Without a **startupProbe**, the livenessProbe would kill the pod while it is still loading, and it would restart forever. The **readinessProbe** keeps the Service from sending requests before the model can answer.
+
+### 7️⃣ The Service
+A ClusterIP Service named `vllm` on port 8000. Other pods call `http://vllm.llm-lab:8000`. From your laptop you use `kubectl port-forward`.
+
+---
+
+## 🪤 Three traps this manifest avoids
+
+These errors happened while building this lab. Everyone hits them on the first vLLM deployment.
+
+### 🪤 Trap 1: `ValueError: VLLM_PORT 'tcp://10.96.x.x:8000' appears to be a URI`
+Kubernetes injects environment variables for every Service into pods in the same namespace. A Service named `vllm` creates `VLLM_PORT=tcp://10.96.x.x:8000`. vLLM reads every `VLLM_*` variable as its own setting, tries to use that URL as a port number, and crashes.
+```yaml
+enableServiceLinks: false   # ✅ fix: do not inject Service env vars into this pod
+```
+Renaming the Service (for example `vllm-server`) also works.
+
+### 🪤 Trap 2: after a change, the new pod stays `Pending` with `Insufficient cpu`
+A Deployment's default update is **rolling**: start the new pod first, then stop the old one. That needs room for two model servers at once. A laptop, or a node with one GPU, has room for one.
+```yaml
+strategy:
+  type: Recreate   # ✅ fix: stop the old pod first, then start the new one
+```
+The cost is a short downtime during updates. With several replicas on big nodes you keep rolling updates.
+
+### 🪤 Trap 3: `OOMKilled`, or `Available memory ... is less than requested memory for kv`
+Before reserving the KV cache, vLLM checks how much of the pod's memory limit is still free. Weights, three Python processes and the file cache all count. With a 5 GiB limit and a 1 GiB KV cache, it did not fit.
+✅ Fixes: raise the limit to 6 GiB, size the KV cache to what you need (512 MiB), and turn off graph compilation (`--enforce-eager`).
+
+---
+
+## ▶️ Run the lab step by step
+
+### Step 1: Go to the lab folder
+From the repository root:
+```bash
+cd labs/02-vllm
+```
+
+### Step 2: Deploy
+```bash
+./scripts/01-deploy.sh
+```
+👀 To watch the model load live, open a **second terminal** and run:
+```bash
+kubectl -n llm-lab logs -f deploy/vllm
+```
+
+✅ Expected:
+```
+deployment.apps/vllm created
+service/vllm created
+First run pulls a ~2 GB image, then loads the model. This can take 5 to 10 minutes.
+Waiting for deployment "vllm" rollout to finish: 0 of 1 updated replicas are available...
+deployment "vllm" successfully rolled out
+NAME                    READY   STATUS    RESTARTS   AGE
+vllm-74ff5f64c8-rmj9z   1/1     Running   0          2m
+```
+In the log you see the model loading from the volume, then the server starting:
+```
+Loading safetensors checkpoint shards: 100% Completed | 1/1
+Model loading took 2.28 GiB memory and 4.09 seconds
+INFO:     Application startup complete.
+INFO:     10.244.0.1:57514 - "GET /health HTTP/1.1" 200 OK
+```
+💡 About 2 GiB = the 0.92 GiB bfloat16 file converted to float32 (2 bytes become 4), plus a little runtime memory. Your number can differ slightly. The `/health` lines are the Kubernetes probes calling the server.
+
+### Step 3: Send requests
+```bash
+./scripts/02-test.sh
+```
+The script opens a tunnel (`kubectl port-forward svc/vllm 8000:8000`) and sends four requests.
+
+![step 3 send requests](images/04-step-3-send-requests.png)
+
+✅ Expected (the wording of the answers changes on every run):
+```
+=== GET /v1/models: which model is this server serving? ===
+{
+  "id": "qwen2.5-0.5b-instruct",
+  "root": "/models/Qwen2.5-0.5B-Instruct",
+  "max_model_len": 2048
+}
+
+=== POST /v1/chat/completions ===
+{
+  "answer": "Kubernetes is an open-source platform for managing and deploying containerized applications on a cluster of servers. ...",
+  "usage": {
+    "prompt_tokens": 37,
+    "total_tokens": 80,
+    "completion_tokens": 43
+  }
+}
+
+=== Same request, streamed token by token ===
+Three of the most notable planets in our solar system are:
+1. Mercury - ...
+
+=== GET /metrics: a few of the Prometheus metrics vLLM exposes ===
+vllm:num_requests_running{engine="0",model_name="qwen2.5-0.5b-instruct"} 0.0
+vllm:prompt_tokens_total{engine="0",model_name="qwen2.5-0.5b-instruct"} 70.0
+vllm:generation_tokens_total{engine="0",model_name="qwen2.5-0.5b-instruct"} 83.0
+```
+🔍 What to notice:
+- `prompt_tokens: 37` for a 7-word question. The **chat template** added a system message ("You are Qwen, created by Alibaba Cloud...") and role markers before tokenizing.
+- **Streaming** sends each token as soon as it is generated (Server-Sent Events, lines starting with `data:`). Chat apps use it so the answer appears word by word.
+- A 0.5B model is small and makes factual mistakes. Bigger models answer better but need more memory, which is why production runs on GPUs.
+
+### Step 4: Try it yourself 🧪
+Terminal 1, open the tunnel and leave it running:
+```bash
+kubectl -n llm-lab port-forward svc/vllm 8000:8000
+```
+Terminal 2:
+```bash
+curl -s localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "qwen2.5-0.5b-instruct",
+       "messages": [{"role": "system", "content": "You are a pirate."},
+                    {"role": "user", "content": "What is a Kubernetes pod?"}],
+       "max_tokens": 100}' | jq -r '.choices[0].message.content'
+```
+💡 Ideas to try:
+- `"temperature": 0` gives the same answer every time; `1` is more random.
+- `"max_tokens": 5` and look at `"finish_reason": "length"`.
+- A system message changes the personality.
+
+🐍 Python, with the official OpenAI SDK (`pip install openai`):
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:8000/v1", api_key="not-needed")
+r = client.chat.completions.create(
+    model="qwen2.5-0.5b-instruct",
+    messages=[{"role": "user", "content": "Hello!"}],
+)
+print(r.choices[0].message.content)
+```
+
+### Step 5: Cleanup 🧹
+```bash
+./scripts/03-cleanup.sh
+```
+Removes the Deployment and Service. The cluster and the model stay for the next lab.
+
+---
+
+## 🏭 What changes in production
+
+| This lab | Production |
+|---|---|
+| `vllm/vllm-openai-cpu`, `float32` | `vllm/vllm-openai` on GPUs, `bfloat16` or FP8, `nvidia.com/gpu: 1` |
+| Model in a PVC filled by a Job | Model in S3/GCS pulled by an init container, or a shared EFS/NFS volume |
+| One replica | Several replicas behind a gateway (Envoy AI Gateway, LiteLLM, llm-d) |
+| `kubectl port-forward` | Ingress or Gateway with TLS and API keys |
+| Fixed replica count | Autoscaling on queue length (`vllm:num_requests_waiting`) with KEDA or HPA |
+| `/metrics` read by hand | Prometheus scraping `/metrics`, Grafana dashboards |
+
+## 🆘 Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Pod in `ContainerCreating` for minutes | The 1.8 GB image is downloading. `kubectl -n llm-lab describe pod -l app=vllm` shows `Pulling image` |
+| Pod `Pending`, `Insufficient memory` or `Insufficient cpu` | Docker has too little memory or CPU (needs 4 CPUs, 8 GB), or another lab is still running. `kubectl -n llm-lab get pods` and clean up |
+| `OOMKilled` | Docker has less than 8 GB. Raise it, or lower `--max-model-len` to 1024 |
+| `No such file or directory: /models/Qwen2.5-0.5B-Instruct` | Setup step 5 did not run. Run `../../setup/scripts/02-download-model.sh` |
+| `Unable to listen on port 8000` | Another program uses port 8000. Run `PORT=8001 ./scripts/02-test.sh` |
+| `404 The model ... does not exist` | The `model` field must match `--served-model-name`: `qwen2.5-0.5b-instruct` |
+| `CrashLoopBackOff` | Read the reason: `kubectl -n llm-lab logs deploy/vllm --previous`, then check the three traps above |
+
+## 📚 References
+
+- vLLM documentation: https://docs.vllm.ai/
+- vLLM on Kubernetes (includes the `VLLM_PORT` trap): https://docs.vllm.ai/en/stable/deployment/k8s.html
+- vLLM CPU installation and settings: https://docs.vllm.ai/en/stable/getting_started/installation/cpu.html
+- vLLM engine arguments: https://docs.vllm.ai/en/stable/configuration/engine_args.html
+- vLLM OpenAI-compatible server: https://docs.vllm.ai/en/stable/serving/openai_compatible_server.html
+- vLLM metrics: https://docs.vllm.ai/en/stable/design/metrics.html
+- PagedAttention paper: https://arxiv.org/abs/2309.06180
+- CPU image tags: https://hub.docker.com/r/vllm/vllm-openai-cpu/tags
+- Kubernetes probes: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+- Kubernetes requests and limits: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+- OpenAI Chat Completions API: https://platform.openai.com/docs/api-reference/chat
+
+
+
+================================================
+FILE: labs/02-vllm/images/01-inside-vllm-from-a-request-to-tokens.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    A["📨 HTTP request<br/>/v1/chat/completions"] --> B["💬 Chat template<br/>messages to prompt text"]
+    B --> C["🔢 Tokenizer<br/>text to token ids"]
+    C --> D["🗂️ Scheduler<br/>continuous batching"]
+    D --> E["🧠 Model forward pass<br/>weights in RAM"]
+    E <--> F[("📄 KV cache<br/>paged memory")]
+    E --> G["🎲 Sampling<br/>pick next token"]
+    G -->|"repeat until stop<br/>or max_tokens"| D
+    G --> H["🔤 Detokenizer<br/>token ids to text"]
+    H --> I["📤 HTTP response<br/>or stream"]
+    class A ext
+    class I ext
+    class B step
+    class C step
+    class G step
+    class H step
+    class D k8s
+    class E hot
+    class F store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/02-vllm/images/02-what-we-deploy.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    subgraph laptop["💻 Your laptop"]
+        U["curl / browser / Python"]
+    end
+    subgraph kind["☸️ kind cluster: namespace llm-lab"]
+        S["🔀 Service vllm<br/>port 8000"]
+        subgraph pod["📦 Pod vllm"]
+            V["🚀 vLLM server<br/>vllm/vllm-openai-cpu:v0.35.0"]
+        end
+        P[("💾 PVC model-store<br/>/models/Qwen2.5-0.5B-Instruct")]
+    end
+    U -->|"kubectl port-forward<br/>localhost:8000"| S
+    S --> V
+    P -->|"mounted read-only"| V
+    class U ext
+    class S k8s
+    class V eng
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/02-vllm/images/03-6-probes-the-most-important-part-for-llm.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    A["⬇️ Pull image<br/>first time only"] --> B["▶️ Container starts"]
+    B --> C["📂 Load weights<br/>from /models"]
+    C --> D["📄 Reserve<br/>KV cache"]
+    D --> E["✅ /health = 200"]
+    E --> F["🟢 Pod Ready<br/>Service sends traffic"]
+    SP["⏳ startupProbe<br/>waits up to 10 min"] -.->|"checks during"| C
+    RP["🚦 readinessProbe"] -.-> F
+    LP["❤️ livenessProbe<br/>restarts if stuck"] -.-> F
+    class A step
+    class B step
+    class C step
+    class D step
+    class E eng
+    class F eng
+    class SP k8s
+    class RP k8s
+    class LP k8s
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/02-vllm/images/04-step-3-send-requests.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+---
+sequenceDiagram
+    participant C as 💻 curl
+    participant PF as 🔌 port-forward
+    participant S as 🔀 Service vllm
+    participant V as 🚀 vLLM pod
+    C->>PF: POST localhost:8000/v1/chat/completions
+    PF->>S: forwards the request
+    S->>V: sends to a Ready pod
+    V->>V: chat template, tokenize, generate, detokenize
+    V-->>C: JSON answer with usage (token counts)
+
+
+
+================================================
+FILE: labs/02-vllm/manifests/vllm.yaml
+================================================
+# vLLM serving Qwen2.5-0.5B-Instruct on CPU, as a plain Deployment + Service.
+# The model files come from the model-store volume filled by setup,
+# so this pod never talks to the internet to get the model.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: llm-lab
+  labels:
+    app: vllm
+spec:
+  replicas: 1
+  # Stop the old pod before starting the new one. A rolling update would need room
+  # for two model servers at once, which a laptop (or a single GPU) does not have.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      # Kubernetes adds env vars like VLLM_PORT=tcp://10.96.x.x:8000 for a Service named "vllm".
+      # vLLM reads VLLM_PORT as its own setting and crashes. Turn those env vars off.
+      enableServiceLinks: false
+      containers:
+        - name: vllm
+          # Official CPU build of vLLM. One tag works on Intel/AMD (amd64) and Apple Silicon (arm64).
+          # Always pin a version in real deployments; "latest" changes under you.
+          image: vllm/vllm-openai-cpu:v0.35.0
+          args:
+            - /models/Qwen2.5-0.5B-Instruct               # the model: a folder path, not a Hub name
+            - --served-model-name=qwen2.5-0.5b-instruct    # the name clients send in "model"
+            - --dtype=float32                              # safest on every CPU; GPUs use bfloat16/float16
+            - --max-model-len=2048                         # longest prompt + answer, in tokens
+            - --max-num-seqs=4                             # how many requests are batched together
+            - --enforce-eager                              # skip graph compilation: less RAM, faster start
+            - --kv-cache-memory-bytes=536870912            # 512 MiB of RAM for the KV cache: about 20,000 tokens for this model
+            - --port=8000
+          env:
+            - name: HF_HUB_OFFLINE             # proves the model is read from disk, never downloaded
+              value: "1"
+            - name: VLLM_CPU_OMP_THREADS_BIND  # let vLLM pick which CPU cores to use
+              value: "auto"
+          ports:
+            - name: http
+              containerPort: 8000
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+          resources:
+            requests:
+              cpu: "2"
+              memory: 3Gi
+            limits:
+              memory: 6Gi
+          # The model takes a while to load. Until /health answers, the Service sends no traffic here.
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60       # up to 10 minutes to start
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+            failureThreshold: 3
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+        - name: shm                    # shared memory used by PyTorch worker processes
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  namespace: llm-lab
+spec:
+  selector:
+    app: vllm
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+
+
+
+================================================
+FILE: labs/02-vllm/scripts/01-deploy.sh
+================================================
+#!/usr/bin/env bash
+# Deploys vLLM and waits until the model is loaded and the server is ready.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl apply -f manifests/vllm.yaml
+
+echo "First run pulls a ~2 GB image, then loads the model. This can take 5 to 10 minutes."
+echo "To watch it live in another terminal:  kubectl -n llm-lab logs -f deploy/vllm"
+kubectl -n llm-lab rollout status deploy/vllm --timeout=20m
+kubectl -n llm-lab get pods -l app=vllm -o wide
+
+
+
+================================================
+FILE: labs/02-vllm/scripts/02-test.sh
+================================================
+#!/usr/bin/env bash
+# Opens a tunnel to the vLLM Service and sends real requests to the OpenAI-compatible API.
+set -euo pipefail
+
+PORT="${PORT:-8000}"
+kubectl -n llm-lab port-forward svc/vllm "$PORT:8000" >/dev/null &
+PF=$!
+trap 'kill $PF 2>/dev/null || true' EXIT
+
+# wait until the tunnel answers
+for _ in $(seq 1 30); do curl -sf "http://localhost:$PORT/health" >/dev/null && break; sleep 1; done
+
+echo "=== GET /v1/models: which model is this server serving? ==="
+curl -s "http://localhost:$PORT/v1/models" | jq '.data[] | {id, root, max_model_len}'
+
+echo
+echo "=== POST /v1/chat/completions ==="
+curl -s "http://localhost:$PORT/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "model": "qwen2.5-0.5b-instruct",
+        "messages": [{"role": "user", "content": "Explain Kubernetes in two short sentences."}],
+        "max_tokens": 80,
+        "temperature": 0.2
+      }' | jq '{answer: .choices[0].message.content, usage}'
+
+echo
+echo "=== Same request, streamed token by token ==="
+curl -sN "http://localhost:$PORT/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "model": "qwen2.5-0.5b-instruct",
+        "messages": [{"role": "user", "content": "Name three planets."}],
+        "max_tokens": 60,
+        "stream": true
+      }' | sed -n 's/^data: //p' | grep -v '\[DONE\]' | jq -j '.choices[0].delta.content // empty'
+echo
+
+echo
+echo "=== GET /metrics: a few of the Prometheus metrics vLLM exposes ==="
+curl -s "http://localhost:$PORT/metrics" | grep -E '^vllm:(num_requests_running|prompt_tokens_total|generation_tokens_total)' || true
+
+
+
+================================================
+FILE: labs/02-vllm/scripts/03-cleanup.sh
+================================================
+#!/usr/bin/env bash
+# Removes vLLM. The cluster and the downloaded model stay, ready for the next lab.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+kubectl delete -f manifests/vllm.yaml --ignore-not-found
+
+
+
+================================================
+FILE: labs/03-kserve/README.md
+================================================
+# 🧩 Lab 03: Serve the same model with KServe
+
+In Lab 02 you wrote a Deployment, a Service, probes, volumes and resources by hand. **KServe** replaces all of that with **one object**, an `InferenceService`. You say *what* to serve and *where the model is*. KServe decides *how* to run it.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 40 minutes (first run downloads a 4 GB image, about 6 minutes) |
+| ✅ **Before you start** | [setup](../../setup/) done. Lab 02 cleaned up (`../02-vllm/scripts/03-cleanup.sh`) to free memory |
+| 💻 **Runs on** | Mac, Windows (Git Bash), Linux. CPU only |
+
+## 🎯 What you will learn
+
+- ✅ What a model serving **platform** adds on top of an engine
+- ✅ CRDs and controllers: how one `InferenceService` becomes a Deployment, Service and HPA
+- ✅ `storageUri`: one line to load a model from a PVC, S3, GCS, Hugging Face or an OCI image
+- ✅ ServingRuntimes: how KServe picks the server image from the model format
+- ✅ The two APIs KServe offers: the KServe protocol and the OpenAI protocol
+
+## ⚡ Quick run (copy and paste)
+
+From the repository root:
+```bash
+cd labs/03-kserve
+./scripts/01-install-kserve.sh   # one time: cert-manager + KServe (about 2 minutes)
+./scripts/02-deploy.sh           # create the InferenceService and wait until Ready
+./scripts/03-test.sh             # send real requests
+./scripts/04-cleanup.sh          # delete it (KServe stays installed)
+```
+
+---
+
+## 🧠 What KServe is
+
+KServe is a model serving platform for Kubernetes, a CNCF project used by Bloomberg, IBM, NVIDIA, Red Hat OpenShift AI and Kubeflow. It adds new object types (CRDs) to Kubernetes, plus a controller that turns them into normal Kubernetes objects.
+
+| Object | Meaning |
+|---|---|
+| **InferenceService** | "Serve this model from this location." The object you write |
+| **ServingRuntime / ClusterServingRuntime** | A ready-made server template for a model format: which image, which args, which ports. KServe ships runtimes for huggingface, vLLM, sklearn, xgboost, tensorflow, pytorch, triton and more |
+| **Storage initializer** | An init container that copies the model from `s3://`, `gs://`, `hf://` and so on into the pod before the server starts |
+| **LLMInferenceService** | A newer object for large distributed LLM deployments on GPUs (llm-d). Not used here |
+
+**Deployment modes:**
+- **Standard** (used here): the controller creates a plain Deployment, Service and HPA. Simple and light.
+- **Knative**: serverless, with scale-to-zero and revisions. Needs Knative and Istio, which is too heavy for a laptop.
+
+### 🔁 How one object becomes a running server
+
+![how one object becomes a running server](images/01-how-one-object-becomes-a-running-server.png)
+
+This is the **operator pattern**: a CRD adds a new object type, and a controller keeps turning that object into standard Kubernetes objects. Delete the InferenceService and the controller deletes everything it created.
+
+---
+
+## 1️⃣ Install KServe (one time)
+
+From the repository root:
+```bash
+cd labs/03-kserve
+./scripts/01-install-kserve.sh
+```
+The script installs four Helm charts. Read [`scripts/01-install-kserve.sh`](./scripts/01-install-kserve.sh):
+
+| # | Chart | Why it is needed |
+|---|---|---|
+| 1 | `jetstack/cert-manager` v1.17.0 | KServe checks every InferenceService with an admission webhook. The Kubernetes API calls webhooks only over HTTPS, and cert-manager creates and renews that certificate |
+| 2 | `kserve-crd` v0.21.0 | Registers the new object types (`InferenceService`, `ServingRuntime`, ...) |
+| 3 | `kserve-resources` v0.21.0 with `deploymentMode=Standard` | The controller that watches InferenceServices |
+| 4 | `kserve-runtime-configs` v0.21.0 | The ready-made ClusterServingRuntimes |
+
+![1 install kserve one time](images/02-1-install-kserve-one-time.png)
+
+Expected end of output (about 2 minutes):
+```
+NAME                                         READY   STATUS    RESTARTS   AGE
+kserve-controller-manager-845d8767f6-bpq9h   2/2     Running   0          49s
+
+NAME                                 DISABLED   MODELTYPE     CONTAINERS         AGE
+kserve-huggingfaceserver             false      huggingface   kserve-container   0s
+kserve-sklearnserver                 false      sklearn       kserve-container   0s
+kserve-tritonserver                  false      tensorrt      kserve-container   0s
+kserve-vllmserver                    false      vLLM          kserve-container   0s
+kserve-xgbserver                     false      xgboost       kserve-container   0s
+...
+```
+To see what the Hugging Face runtime contains (image, default args, default resources):
+```bash
+kubectl get clusterservingruntime kserve-huggingfaceserver -o yaml
+```
+
+## 2️⃣ The InferenceService, line by line
+
+File: [`manifests/qwen-isvc.yaml`](./manifests/qwen-isvc.yaml)
+```yaml
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: qwen                       # becomes the model name in the API
+  namespace: llm-lab
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: huggingface          # KServe picks the runtime that supports this format
+      storageUri: pvc://model-store/Qwen2.5-0.5B-Instruct
+      args:
+        - --backend=huggingface    # Transformers on CPU (on GPUs the default backend is vLLM)
+        - --dtype=float32
+        - --max_length=2048
+      resources:
+        requests: {cpu: "2", memory: 3Gi}
+        limits:   {cpu: "4", memory: 5Gi}
+```
+
+**`modelFormat`** is how KServe chooses the server. `huggingface` matches the `kserve-huggingfaceserver` runtime, so the image is `kserve/huggingfaceserver:v0.21.0`. Change the format to `sklearn` and the same object serves a scikit-learn model.
+
+**`storageUri`** says where the model is. The server always reads it from `/mnt/models`:
+
+| storageUri | What KServe does |
+|---|---|
+| `pvc://model-store/Qwen2.5-0.5B-Instruct` (this lab) | Mounts the PVC read-only at `/mnt/models` (a `subPath` of the folder). No copy |
+| `s3://my-bucket/models/qwen/v3` | Storage initializer downloads from S3 (credentials from a ServiceAccount or Secret) |
+| `gs://...`, `azure://...`, `https://...` | Same, for GCS, Azure Blob, a plain URL |
+| `hf://Qwen/Qwen2.5-0.5B-Instruct` | Storage initializer downloads from the Hugging Face Hub |
+| `oci://registry/qwen-model:v3` | Modelcar: the model ships as a container image |
+
+**`resources`** are merged with the runtime's defaults (cpu 1, memory 2Gi, as both request and limit). Always set both requests and limits. If you set only `requests.cpu: 2`, the runtime's `limits.cpu: 1` stays, and Kubernetes rejects the pod: `must be less than or equal to cpu limit of 1`.
+
+## 3️⃣ Deploy
+```bash
+./scripts/02-deploy.sh
+```
+Expected (5 to 10 minutes the first time, mostly the image download):
+```
+=== The InferenceService ===
+NAME   URL                               READY   AGE
+qwen   http://qwen-llm-lab.example.com   True    6m
+
+=== What KServe created from it ===
+NAME                             READY   UP-TO-DATE   AVAILABLE
+deployment.apps/qwen-predictor   1/1     1            1
+
+NAME                     TYPE        CLUSTER-IP      PORT(S)
+service/qwen-predictor   ClusterIP   10.96.255.121   80/TCP
+
+NAME                                                 REFERENCE                   TARGETS              MINPODS   MAXPODS
+horizontalpodautoscaler.autoscaling/qwen-predictor   Deployment/qwen-predictor   cpu: <unknown>/80%   1         1
+
+NAME                                  READY   STATUS    RESTARTS
+pod/qwen-predictor-64cdb5db49-pl4w5   1/1     Running   0
+```
+The `example.com` URL is the default domain. It only matters when an ingress gateway is installed. `cpu: <unknown>` appears because kind has no metrics-server.
+
+Look at the server log:
+```bash
+kubectl -n llm-lab logs deploy/qwen-predictor
+```
+```
+Loading generative model for task 'text_generation' in torch.float32
+Successfully loaded huggingface model from path /mnt/models
+OpenAI endpoints registered
+Uvicorn running on http://0.0.0.0:8080
+```
+See how KServe mounted the model:
+```bash
+kubectl -n llm-lab get deploy qwen-predictor -o yaml | grep -B2 -A3 mnt/models
+```
+
+## 4️⃣ Test
+```bash
+./scripts/03-test.sh
+```
+Expected:
+```
+=== KServe protocol: GET /v1/models ===
+{"models":["qwen"]}
+
+=== KServe protocol: is the model ready? GET /v1/models/qwen ===
+{"name":"qwen","ready":true}
+
+=== OpenAI protocol: POST /openai/v1/chat/completions (same question as Lab 02) ===
+{
+  "answer": "Kubernetes is an open-source platform for managing and deploying containerized applications on a cluster of servers. ...",
+  "usage": {
+    "prompt_tokens": 37,
+    "completion_tokens": 46
+  }
+}
+```
+![4 test](images/03-4-test.png)
+
+The Hugging Face server speaks two protocols:
+- **KServe protocol** (`/v1/models/...`, `/v2/models/...`), the same for every runtime. Load balancers and tooling can check any model the same way.
+- **OpenAI protocol** under the `/openai` prefix. Any OpenAI SDK works with `base_url="http://<host>/openai/v1"`.
+
+## 5️⃣ Cleanup 🧹
+```bash
+./scripts/04-cleanup.sh
+```
+Deleting the InferenceService makes KServe delete the Deployment, Service and HPA it created. KServe stays installed. To remove KServe and cert-manager too:
+```bash
+./scripts/05-uninstall-kserve.sh
+```
+
+---
+
+## ⚖️ Lab 02 versus Lab 03
+
+| | Lab 02: vLLM by hand | Lab 03: KServe |
+|---|---|---|
+| YAML you write | about 100 lines (Deployment + Service) | about 30 lines (InferenceService) |
+| Server image | You choose | Chosen from `modelFormat` |
+| Model location | Volume and mount written by hand | One `storageUri` line, many backends |
+| Probes, Service, autoscaler | Written by hand | Generated |
+| Engine | vLLM | Transformers here; vLLM on GPUs |
+| Extra pieces in the cluster | None | cert-manager + KServe controller (about 400 MB) |
+
+## 🏭 What changes in production
+
+- Runtime on GPUs: the same InferenceService without `--backend=huggingface` uses vLLM, plus `resources.limits: nvidia.com/gpu: 1`.
+- `storageUri: s3://...` with IAM (EKS Pod Identity or IRSA) instead of a PVC.
+- Install a Gateway (Envoy Gateway or Istio) for external traffic, and set `minReplicas`/`maxReplicas` for autoscaling (KEDA for queue-based scaling).
+- Canary rollouts: `canaryTrafficPercent: 10` sends 10% of traffic to a new model version.
+- Large models across many GPUs: `LLMInferenceService` with llm-d.
+
+## 🆘 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `kubectl get isvc` shows READY `False` | `kubectl -n llm-lab describe isvc qwen` and read the `Message` of the failing condition |
+| `must be less than or equal to cpu limit of 1` | Set both `requests` and `limits` in the InferenceService (see step 2) |
+| Pod `Pending`, `Insufficient cpu` or `memory` | Another lab is still running. Run its cleanup script |
+| Helm error `failed calling webhook ... cert-manager` | cert-manager was not ready yet. Run `./scripts/01-install-kserve.sh` again |
+| `kubectl wait --for=condition=Ready isvc/qwen` never returns after you edit the file | KServe does not update `status.observedGeneration` in Standard mode. `02-deploy.sh` polls the condition instead |
+| Apple Silicon Mac: the pod starts very slowly | `kserve/huggingfaceserver` is published for amd64 only. Docker Desktop runs it through emulation. Enable Docker Desktop > Settings > General > "Use Rosetta for x86_64/amd64 emulation" |
+
+## 📚 References
+
+- KServe documentation: https://kserve.github.io/website/
+- InferenceService API: https://kserve.github.io/website/docs/reference/crd-api
+- Hugging Face runtime: https://kserve.github.io/website/docs/model-serving/generative-inference/overview
+- Storage options (`storageUri`): https://kserve.github.io/website/docs/model-serving/storage/overview
+- Standard (raw) deployment mode: https://kserve.github.io/website/docs/admin-guide/kubernetes-deployment
+- KServe Helm install scripts (source of the commands in `01-install-kserve.sh`): https://github.com/kserve/kserve/tree/v0.21.0/hack/setup/quick-install
+- KServe releases: https://github.com/kserve/kserve/releases
+- cert-manager: https://cert-manager.io/docs/
+- Kubernetes admission webhooks: https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/
+
+
+
+================================================
+FILE: labs/03-kserve/images/01-how-one-object-becomes-a-running-server.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    Y["📝 You: kubectl apply<br/>InferenceService qwen<br/>format: huggingface, storageUri: pvc://..."]
+    subgraph kserve["⚙️ namespace kserve"]
+        direction LR
+        W["🛡️ Webhook<br/>validates, fills defaults"] --> C["🤖 KServe controller<br/>watches InferenceServices"]
+        R["📚 ClusterServingRuntime<br/>kserve-huggingfaceserver"] -->|"image, args, ports"| C
+    end
+    subgraph lab["📁 namespace llm-lab"]
+        direction LR
+        D["📦 Deployment<br/>qwen-predictor"]
+        S["🔀 Service<br/>qwen-predictor, 80 to 8080"]
+        H["📈 HPA<br/>qwen-predictor"]
+        P[("💾 PVC model-store<br/>/mnt/models")]
+    end
+    Y --> W
+    C -->|"creates"| lab
+    P -.->|"mounted"| D
+    class Y ext
+    class W,C,R k8s
+    class D,S,H eng
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/03-kserve/images/02-1-install-kserve-one-time.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    A["🔐 cert-manager<br/>TLS certificates"] --> B["📜 kserve-crd<br/>new object types"]
+    B --> C["🤖 kserve-resources<br/>controller + webhook"]
+    C --> D["📚 kserve-runtime-configs<br/>server templates"]
+    class A k8s
+    class B k8s
+    class C k8s
+    class D k8s
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/03-kserve/images/03-4-test.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    C["💻 Client"] --> K["/v1/models/qwen<br/>KServe protocol<br/>same for every model"]
+    C --> O["/openai/v1/chat/completions<br/>OpenAI protocol<br/>for LLM apps and SDKs"]
+    K --> S["🧩 kserve-container<br/>Hugging Face server"]
+    O --> S
+    class C ext
+    class K step
+    class O step
+    class S eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/03-kserve/manifests/qwen-isvc.yaml
+================================================
+# One InferenceService replaces the Deployment + Service + probes you wrote by hand in Lab 02.
+# The KServe controller reads this and creates all of them for you.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: qwen
+  namespace: llm-lab
+  annotations:
+    serving.kserve.io/deploymentMode: Standard   # plain Deployment + Service (no Knative)
+spec:
+  predictor:
+    model:
+      # KServe picks the server image from the format: "huggingface" -> kserve-huggingfaceserver runtime
+      modelFormat:
+        name: huggingface
+      # Where the model files are. The server always finds them at /mnt/models.
+      # pvc:// is mounted directly. s3://, gs://, hf:// are copied in first by an init container (storage-initializer).
+      # Other options: s3://bucket/path, gs://bucket/path, hf://Qwen/Qwen2.5-0.5B-Instruct, oci://registry/image
+      storageUri: pvc://model-store/Qwen2.5-0.5B-Instruct
+      args:
+        - --backend=huggingface   # run with Hugging Face Transformers (CPU). On GPUs the default is vLLM
+        - --dtype=float32         # safest on every CPU
+        - --max_length=2048       # max prompt + answer length in tokens
+      # These are merged with the runtime's defaults (cpu 1, memory 2Gi).
+      # Set both requests and limits, or the runtime's limit can end up lower than your request.
+      resources:
+        requests:
+          cpu: "2"
+          memory: 3Gi
+        limits:
+          cpu: "4"
+          memory: 5Gi
+
+
+
+================================================
+FILE: labs/03-kserve/scripts/01-install-kserve.sh
+================================================
+#!/usr/bin/env bash
+# Installs KServe in "Standard" mode (plain Deployments, no Knative, no Istio) with Helm.
+set -euo pipefail
+
+KSERVE_VERSION=v0.21.0
+CERT_MANAGER_VERSION=v1.17.0   # the version KServe v0.21 is tested with
+
+echo "=== 1/4 cert-manager: issues the TLS certificates for KServe's admission webhooks ==="
+helm repo add jetstack https://charts.jetstack.io --force-update >/dev/null
+helm upgrade -i cert-manager jetstack/cert-manager \
+  --namespace cert-manager --create-namespace \
+  --version "$CERT_MANAGER_VERSION" \
+  --set crds.enabled=true \
+  --wait
+
+echo "=== 2/4 KServe CRDs: teaches Kubernetes the new kinds (InferenceService, ServingRuntime...) ==="
+helm upgrade -i kserve-crd oci://ghcr.io/kserve/charts/kserve-crd \
+  --version "$KSERVE_VERSION" \
+  --namespace kserve --create-namespace \
+  --wait
+
+echo "=== 3/4 KServe controller: watches InferenceServices and creates Deployments for them ==="
+helm upgrade -i kserve-resources oci://ghcr.io/kserve/charts/kserve-resources \
+  --version "$KSERVE_VERSION" \
+  --namespace kserve \
+  --set kserve.version="$KSERVE_VERSION" \
+  --set kserve.controller.deploymentMode=Standard \
+  --wait
+
+echo "=== 4/4 Serving runtimes: ready-made server images per model format (huggingface, sklearn, ...) ==="
+helm upgrade -i kserve-runtime-configs oci://ghcr.io/kserve/charts/kserve-runtime-configs \
+  --version "$KSERVE_VERSION" \
+  --namespace kserve \
+  --set kserve.version="$KSERVE_VERSION" \
+  --set kserve.servingruntime.enabled=true \
+  --set kserve.llmisvcConfigs.enabled=false \
+  --wait
+
+kubectl -n kserve get pods
+echo
+kubectl get clusterservingruntimes
+
+
+
+================================================
+FILE: labs/03-kserve/scripts/02-deploy.sh
+================================================
+#!/usr/bin/env bash
+# Creates the InferenceService and shows everything KServe generated from it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl apply -f manifests/qwen-isvc.yaml
+
+echo "First run pulls a ~4 GB image. This can take 5 to 10 minutes."
+echo "To watch it in another terminal:  kubectl -n llm-lab get pods -w"
+# Poll the Ready condition. (kubectl wait can hang here: KServe does not update
+# status.observedGeneration after you edit an InferenceService.)
+for i in $(seq 1 120); do
+  ready=$(kubectl -n llm-lab get isvc qwen -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')
+  [ "$ready" = "True" ] && break
+  [ "$i" = 120 ] && { echo "Not ready after 20 minutes. Check: kubectl -n llm-lab describe isvc qwen"; exit 1; }
+  sleep 10
+done
+
+echo
+echo "=== The InferenceService ==="
+kubectl -n llm-lab get isvc qwen
+
+echo
+echo "=== What KServe created from it ==="
+kubectl -n llm-lab get deploy,svc,hpa,pods -l serving.kserve.io/inferenceservice=qwen
+
+
+
+================================================
+FILE: labs/03-kserve/scripts/03-test.sh
+================================================
+#!/usr/bin/env bash
+# Calls the model through both APIs the KServe Hugging Face server offers.
+set -euo pipefail
+
+PORT="${PORT:-8080}"
+kubectl -n llm-lab port-forward svc/qwen-predictor "$PORT:80" >/dev/null &
+PF=$!
+trap 'kill $PF 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do curl -sf "http://localhost:$PORT/v1/models" >/dev/null && break; sleep 1; done
+
+echo "=== KServe protocol: GET /v1/models ==="
+curl -s "http://localhost:$PORT/v1/models" | jq -c .
+
+echo
+echo "=== KServe protocol: is the model ready? GET /v1/models/qwen ==="
+curl -s "http://localhost:$PORT/v1/models/qwen" | jq -c .
+
+echo
+echo "=== OpenAI protocol: POST /openai/v1/chat/completions (same question as Lab 02) ==="
+curl -s "http://localhost:$PORT/openai/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "model": "qwen",
+        "messages": [{"role": "user", "content": "Explain Kubernetes in two short sentences."}],
+        "max_tokens": 80,
+        "temperature": 0.2
+      }' | jq '{answer: .choices[0].message.content, usage: {prompt_tokens: .usage.prompt_tokens, completion_tokens: .usage.completion_tokens}}'
+
+
+
+================================================
+FILE: labs/03-kserve/scripts/04-cleanup.sh
+================================================
+#!/usr/bin/env bash
+# Deletes the InferenceService. KServe removes the Deployment, Service and HPA it created.
+# KServe itself stays installed. To remove it as well, run ./scripts/05-uninstall-kserve.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+kubectl delete -f manifests/qwen-isvc.yaml --ignore-not-found --wait
+kubectl -n llm-lab get pods
+
+
+
+================================================
+FILE: labs/03-kserve/scripts/05-uninstall-kserve.sh
+================================================
+#!/usr/bin/env bash
+# Removes KServe and cert-manager from the cluster (frees about 400 MB of memory).
+set -euo pipefail
+helm uninstall kserve-runtime-configs kserve-resources -n kserve --ignore-not-found
+helm uninstall kserve-crd -n kserve --ignore-not-found
+helm uninstall cert-manager -n cert-manager --ignore-not-found
+kubectl delete namespace kserve cert-manager --ignore-not-found
+
+
+
+================================================
+FILE: labs/04-llamacpp/README.md
+================================================
+# 🦙 Lab 04: Quantized model on CPU with llama.cpp and GGUF
+
+The same Qwen model, but as **one 4-bit GGUF file** served by **llama.cpp**. This lab shows how the file format and quantization change memory use and speed, and why GGUF is the standard format for CPUs, laptops and edge devices.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 20 minutes (small image, about 300 MB) |
+| ✅ **Before you start** | [setup](../../setup/) done. Previous lab cleaned up to free memory |
+| 💻 **Runs on** | Mac, Windows (Git Bash), Linux. CPU only |
+
+## 🎯 What you will learn
+
+- ✅ What quantization is and what it costs in quality
+- ✅ The GGUF format: one file with weights, tokenizer and chat template
+- ✅ How to download one specific file from a Hugging Face repository
+- ✅ How to measure memory and tokens per second, and compare with vLLM
+
+## ⚡ Quick run (copy and paste)
+
+From the repository root:
+```bash
+cd labs/04-llamacpp
+./scripts/01-download-gguf.sh   # one 469 MB file into the model-store volume
+./scripts/02-deploy.sh          # deploy llama-server
+./scripts/03-test.sh            # requests + speed + memory
+./scripts/04-cleanup.sh         # remove it
+```
+
+---
+
+## 🧠 What llama.cpp and GGUF are
+
+- **llama.cpp** is an inference engine written in C/C++ with no Python and no PyTorch. It is highly optimized for CPUs (AVX2, AVX-512, ARM NEON, Apple Metal). Ollama, LM Studio and many desktop apps are built on it. It includes `llama-server`, an HTTP server with an OpenAI-compatible API.
+- **GGUF** is llama.cpp's file format. One file holds the weights, the tokenizer, the chat template and the model settings. You saw it in the formats table in Lab 01.
+- **Quantization** stores each weight with fewer bits. The original model uses 16 bits per weight. `Q4_K_M` uses about 4.8 bits on average: 4 bits for most weights, more for sensitive layers.
+
+| File in `Qwen/Qwen2.5-0.5B-Instruct-GGUF` | Bits per weight | Size | Quality |
+|---|---|---|---|
+| `...-fp16.gguf` | 16 | 1,207 MB | Same as the original |
+| `...-q8_0.gguf` | 8 | 644 MB | Almost the same |
+| `...-q6_k.gguf` | ~6.6 | 620 MB | Very close |
+| **`...-q4_k_m.gguf`** (this lab) | ~4.8 | **468 MB** | Small loss. The usual default |
+| `...-q2_k.gguf` | ~2.6 | 395 MB | Clearly worse |
+
+💡 For this tiny model the sizes shrink less than the bits suggest. The vocabulary table (151,936 words x 896 numbers) is a big part of a 0.5B model and stays at higher precision. For a 7B model the effect is clear: about 15 GB in fp16 and about 4.7 GB in Q4_K_M.
+
+![what llama cpp and gguf are](images/01-what-llama-cpp-and-gguf-are.png)
+
+Most model publishers release a separate `-GGUF` repository next to the safetensors one. You can also convert a model yourself with llama.cpp's `convert_hf_to_gguf.py` and `llama-quantize` tools.
+
+### 🏗️ What we deploy
+
+![what we deploy](images/02-what-we-deploy.png)
+
+---
+
+## 1️⃣ Download the GGUF file
+From the repository root:
+```bash
+cd labs/04-llamacpp
+./scripts/01-download-gguf.sh
+```
+The Job in [`manifests/download-gguf-job.yaml`](./manifests/download-gguf-job.yaml) downloads a single file from the repository:
+```bash
+hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF qwen2.5-0.5b-instruct-q4_k_m.gguf --local-dir /models/gguf
+```
+Expected:
+```
+-rw-r--r-- 1 root root 469M qwen2.5-0.5b-instruct-q4_k_m.gguf
+job.batch/download-gguf condition met
+```
+Compare it with the 942 MB `model.safetensors` from setup: about half the size.
+
+## 2️⃣ The manifest
+
+File: [`manifests/llamacpp.yaml`](./manifests/llamacpp.yaml). The structure is the same as Lab 02 (Deployment + Service + probes + read-only volume). The differences:
+
+```yaml
+image: ghcr.io/ggml-org/llama.cpp:server-b13360   # official image, pinned build number, amd64 + arm64
+args:
+  - --model
+  - /models/gguf/qwen2.5-0.5b-instruct-q4_k_m.gguf  # one file, no tokenizer or config files needed
+  - --alias
+  - qwen2.5-0.5b-instruct-q4                        # name clients send in "model"
+  - --ctx-size
+  - "2048"                                          # context length in tokens
+  - --parallel
+  - "2"                                             # requests processed at the same time (they share ctx-size)
+  - --host
+  - 0.0.0.0                                         # listen on all interfaces, not only localhost
+  - --port
+  - "8080"
+  - --metrics                                       # Prometheus metrics on /metrics
+resources:
+  requests: {cpu: "2", memory: 512Mi}
+  limits:   {memory: 1Gi}                           # vLLM needed 6Gi for the same model
+```
+- Each flag and its value are **separate list items**. llama.cpp converts `_` to `-` inside a `--flag=value` token, so `--model=/models/gguf/...q4_k_m.gguf` fails with `invalid argument: ...q4-k-m.gguf`.
+- `--host 0.0.0.0` matters in containers: the default `127.0.0.1` would accept connections only from inside the pod, so the Service and probes could not reach it.
+- No `/dev/shm` volume and no `enableServiceLinks` change are needed: llama.cpp is one process and reads no `LLAMACPP_*` variables.
+
+## 3️⃣ Deploy
+```bash
+./scripts/02-deploy.sh
+```
+Expected (under a minute; the image is about 300 MB):
+```
+deployment "llamacpp" successfully rolled out
+NAME                        READY   STATUS    RESTARTS   AGE
+llamacpp-5498f5d998-nljgz   1/1     Running   0          6s
+```
+The log shows the model loading in under one second:
+```bash
+kubectl -n llm-lab logs deploy/llamacpp | grep -E "load_model|listening|print_timing"
+```
+```
+0.00.039.005 I srv    load_model: loading model '/models/gguf/qwen2.5-0.5b-instruct-q4_k_m.gguf'
+0.00.714.499 I srv    load_model: initializing, n_slots = 2, n_ctx_slot = 1024, kv_unified = 'false'
+0.00.717.502 I srv  server_on_li: listening on http://0.0.0.0:8080
+```
+`n_ctx_slot = 1024`: the 2,048-token context is **split** between the 2 parallel slots. Each request gets at most 1,024 tokens. For 2,048 tokens per request with 2 slots, set `--ctx-size 4096`.
+
+Two warnings at the top are normal: `LLAMA_ARG_HOST environment variable is set, but will be overwritten` (the image sets defaults that our args replace) and `no API key is set` (add `--api-key` for anything outside a lab).
+
+## 4️⃣ Test
+```bash
+./scripts/03-test.sh
+```
+Expected (numbers depend on the laptop):
+```
+=== GET /v1/models ===
+{
+  "id": "qwen2.5-0.5b-instruct-q4",
+  "meta": {
+    "n_params": 630167424,
+    "size_bytes": 485452288,
+    "n_ctx_train": 32768
+  }
+}
+
+=== POST /v1/chat/completions (same question as Lab 02) ===
+{
+  "answer": "Kubernetes is an open-source platform for managing and deploying containerized applications. ...",
+  "usage": {
+    "completion_tokens": 34,
+    "prompt_tokens": 37,
+    "total_tokens": 71
+  },
+  "speed": {
+    "prompt_tokens_per_second": 214.5,
+    "generated_tokens_per_second": 37.1
+  }
+}
+
+=== Memory used by the pod ===
+592 MiB
+```
+- `prompt_tokens: 37` is the same as in Lab 02: the chat template inside the GGUF file is the same one.
+- `n_params: 630167424` is larger than 494 million because the GGUF file stores the input embedding and the output layer separately. The original model shares one matrix for both.
+- `generated_tokens_per_second` is the speed users feel. `prompt_tokens_per_second` is how fast the question is read.
+
+Try it yourself:
+```bash
+kubectl -n llm-lab port-forward svc/llamacpp 8080:8080
+```
+Then open **http://localhost:8080** in a browser. llama-server includes a small chat web page.
+
+## 5️⃣ Cleanup 🧹
+```bash
+./scripts/04-cleanup.sh
+```
+The GGUF file stays in the volume.
+
+---
+
+## ⚖️ vLLM versus llama.cpp on the same laptop
+
+| | Lab 02: vLLM (safetensors, float32) | Lab 04: llama.cpp (GGUF, Q4_K_M) |
+|---|---|---|
+| Model file | 942 MB (bfloat16), expanded to 2 GB in RAM | 468 MB, loaded as is |
+| Pod memory limit | 6 GiB | 1 GiB (uses about 600 MiB) |
+| Image size | ~1.8 GB | ~300 MB |
+| Model load time | about 30 seconds | under 1 second |
+| Answer quality | Original | Slightly lower (4-bit) |
+| Many users at once | Strong: continuous batching, PagedAttention | Limited: `--parallel` slots |
+| Best for | GPU servers with many users | CPU, laptops, edge, few users |
+
+## 🏭 What changes in production
+
+- llama.cpp in production usually means CPU-only servers or edge devices, often behind Ollama.
+- For GPU servers, quantized models are usually served by vLLM or SGLang in AWQ, GPTQ or FP8 formats, not GGUF.
+- To serve a different quantization, change only the file name. Larger files (Q8_0) give better quality, smaller ones (Q3_K_M) less memory.
+
+## 🆘 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `invalid argument: --model=...q4-k-m.gguf` | Write flag and value as separate list items (see step 2) |
+| `failed to open GGUF file` / `No such file` | Run step 1 first. Check with `kubectl -n llm-lab logs job/download-gguf` |
+| `Unable to listen on port 8080` in the test | Another port-forward is using 8080. Close it, or run `PORT=8090 ./scripts/03-test.sh` |
+| Very slow answers | Another lab is still running and using the CPU. Run its cleanup script |
+
+## 📚 References
+
+- llama.cpp: https://github.com/ggml-org/llama.cpp
+- llama-server options and API: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
+- Docker images: https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
+- GGUF on Hugging Face: https://huggingface.co/docs/hub/gguf
+- The GGUF model repository: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+- Quantization types explained: https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md
+- Converting a Hugging Face model to GGUF: https://github.com/ggml-org/llama.cpp/blob/master/convert_hf_to_gguf.py
+- Ollama (built on llama.cpp): https://ollama.com/
+
+
+
+================================================
+FILE: labs/04-llamacpp/images/01-what-llama-cpp-and-gguf-are.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    A["🤗 Original model<br/>safetensors, bfloat16<br/>16 bits per weight"] -->|"convert_hf_to_gguf.py"| B["📦 GGUF fp16<br/>1,207 MB"]
+    B -->|"llama-quantize Q8_0"| C["644 MB<br/>almost no loss"]
+    B -->|"llama-quantize Q4_K_M"| D["⭐ 468 MB<br/>this lab"]
+    B -->|"llama-quantize Q2_K"| E["395 MB<br/>clear quality loss"]
+    class A ext
+    class B store
+    class C step
+    class E step
+    class D hot
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/04-llamacpp/images/02-what-we-deploy.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    U["💻 curl / browser"] -->|"port-forward<br/>localhost:8080"| S["🔀 Service llamacpp<br/>port 8080"]
+    S --> L["🦙 Pod llamacpp<br/>llama.cpp:server-b13360<br/>one C++ process"]
+    P[("💾 PVC model-store<br/>/models/gguf/...q4_k_m.gguf")] -->|"one file, read-only"| L
+    class U ext
+    class S k8s
+    class L eng
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/04-llamacpp/manifests/download-gguf-job.yaml
+================================================
+# Downloads ONE file: the same Qwen model, converted to GGUF and quantized to 4 bits.
+# Model publishers often ship a separate "-GGUF" repository with several quantization levels.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-gguf
+  namespace: llm-lab
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: python:3.12-slim
+          env:
+            - name: PIP_DISABLE_PIP_VERSION_CHECK
+              value: "1"
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              pip install --quiet --root-user-action=ignore "huggingface_hub>=0.34"
+              hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF qwen2.5-0.5b-instruct-q4_k_m.gguf --local-dir /models/gguf
+              rm -rf /models/gguf/.cache
+              ls -lh /models/gguf
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+
+
+
+================================================
+FILE: labs/04-llamacpp/manifests/llamacpp.yaml
+================================================
+# llama.cpp server: a single C++ binary that serves a GGUF file with an OpenAI-compatible API.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llamacpp
+  namespace: llm-lab
+  labels:
+    app: llamacpp
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llamacpp
+  template:
+    metadata:
+      labels:
+        app: llamacpp
+    spec:
+      containers:
+        - name: server
+          # Official image, pinned to a build number. Works on amd64 and arm64.
+          image: ghcr.io/ggml-org/llama.cpp:server-b13360
+          # Flag and value are separate items. llama.cpp rewrites "_" to "-" inside a "--flag=value"
+          # token, which would break the file name below.
+          args:
+            - --model
+            - /models/gguf/qwen2.5-0.5b-instruct-q4_k_m.gguf   # one file: weights + tokenizer + chat template
+            - --alias
+            - qwen2.5-0.5b-instruct-q4                         # the name clients send in "model"
+            - --ctx-size
+            - "2048"                                           # max prompt + answer length in tokens
+            - --parallel
+            - "2"                                              # requests served at the same time
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - --metrics                                        # Prometheus metrics on /metrics
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          resources:
+            requests:
+              cpu: "2"
+              memory: 512Mi
+            limits:
+              memory: 1Gi       # compare: vLLM needed 6Gi for the same model
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 30
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llamacpp
+  namespace: llm-lab
+spec:
+  selector:
+    app: llamacpp
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+
+
+
+================================================
+FILE: labs/04-llamacpp/scripts/01-download-gguf.sh
+================================================
+#!/usr/bin/env bash
+# Downloads the 4-bit GGUF version of the model into the model-store volume.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl -n llm-lab delete job download-gguf --ignore-not-found
+kubectl apply -f manifests/download-gguf-job.yaml
+kubectl -n llm-lab wait --for=condition=Ready pod -l job-name=download-gguf --timeout=300s || true
+kubectl -n llm-lab logs -f job/download-gguf
+kubectl -n llm-lab wait --for=condition=complete job/download-gguf --timeout=600s
+
+
+
+================================================
+FILE: labs/04-llamacpp/scripts/02-deploy.sh
+================================================
+#!/usr/bin/env bash
+# Deploys the llama.cpp server and waits until it is ready.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl apply -f manifests/llamacpp.yaml
+kubectl -n llm-lab rollout status deploy/llamacpp --timeout=10m
+kubectl -n llm-lab get pods -l app=llamacpp
+
+
+
+================================================
+FILE: labs/04-llamacpp/scripts/03-test.sh
+================================================
+#!/usr/bin/env bash
+# Sends the same requests as Lab 02 and shows memory use and speed.
+set -euo pipefail
+
+PORT="${PORT:-8080}"
+kubectl -n llm-lab port-forward svc/llamacpp "$PORT:8080" >/dev/null &
+PF=$!
+trap 'kill $PF 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do curl -sf "http://localhost:$PORT/health" >/dev/null && break; sleep 1; done
+
+echo "=== GET /v1/models ==="
+curl -s "http://localhost:$PORT/v1/models" | jq '.data[] | {id, meta: {n_params: .meta.n_params, size_bytes: .meta.size, n_ctx_train: .meta.n_ctx_train}}'
+
+echo
+echo "=== POST /v1/chat/completions (same question as Lab 02) ==="
+curl -s "http://localhost:$PORT/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "model": "qwen2.5-0.5b-instruct-q4",
+        "messages": [{"role": "user", "content": "Explain Kubernetes in two short sentences."}],
+        "max_tokens": 80,
+        "temperature": 0.2
+      }' | jq '{answer: .choices[0].message.content, usage, speed: {prompt_tokens_per_second: .timings.prompt_per_second, generated_tokens_per_second: .timings.predicted_per_second}}'
+
+echo
+echo "=== Memory used by the pod ==="
+kubectl -n llm-lab exec deploy/llamacpp -- sh -c 'cat /sys/fs/cgroup/memory.current 2>/dev/null || cat /sys/fs/cgroup/memory/memory.usage_in_bytes' \
+  | awk '{printf "%.0f MiB\n", $1/1024/1024}'
+
+
+
+================================================
+FILE: labs/04-llamacpp/scripts/04-cleanup.sh
+================================================
+#!/usr/bin/env bash
+# Removes the llama.cpp server. The GGUF file stays in the volume.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+kubectl delete -f manifests/llamacpp.yaml --ignore-not-found
+
+
+
+================================================
+FILE: labs/05-triton/README.md
+================================================
+# 🟩 Lab 05: Serve the model with NVIDIA Triton Inference Server
+
+**NVIDIA Triton** is the inference server used by many large companies to serve all kinds of models (LLMs, vision, speech, classic ML) from one server. Its central idea is the **model repository**: a folder with a fixed layout and a `config.pbtxt` per model. In this lab you build that repository for the Qwen model and serve it with Triton's **Python backend** on CPU.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 40 minutes. ⚠️ The image is about **9 GB**. Pull it before class: `./setup/scripts/03-prepull-images.sh --all` |
+| ✅ **Before you start** | [setup](../../setup/) done. Previous lab cleaned up to free memory |
+| 💻 **Runs on** | Mac, Windows (Git Bash), Linux. CPU only (Triton also runs without a GPU) |
+
+## 🎯 What you will learn
+
+- ✅ Triton's model repository layout and `config.pbtxt`
+- ✅ Backends: how Triton runs PyTorch, ONNX, TensorRT, vLLM or plain Python code
+- ✅ Writing a Python backend model (`initialize` and `execute`)
+- ✅ The KServe v2 protocol: `/v2/models/<name>/infer` and `/generate`
+- ✅ Triton's three ports: HTTP 8000, gRPC 8001, metrics 8002
+
+## ⚡ Quick run (copy and paste)
+
+From the repository root:
+```bash
+cd labs/05-triton
+./scripts/01-deploy.sh    # ConfigMap + Deployment, wait until the model is READY
+./scripts/02-test.sh      # repository index, config, generate, infer, metrics
+./scripts/03-cleanup.sh   # remove it
+```
+
+---
+
+## 🧠 What Triton is
+
+| Idea | Meaning |
+|---|---|
+| 📁 **Model repository** | A folder (local, S3, GCS or Azure) with one subfolder per model and one numbered subfolder per version |
+| 📝 **config.pbtxt** | Describes the model: name, backend, inputs, outputs, batching, how many copies (instances) |
+| 🔌 **Backend** | The runtime that executes the model: `pytorch`, `onnxruntime`, `tensorrt`, `tensorrtllm`, `vllm`, `openvino`, `python`, ... |
+| 🧾 **KServe v2 protocol** | Standard REST/gRPC API: `/v2/health/ready`, `/v2/models/<name>/infer`. The same API KServe uses |
+| 🔀 **Many models, one server** | One Triton process can serve dozens of models of different types, each with its own versions |
+
+### 📁 The model repository
+
+![the model repository](images/01-the-model-repository.png)
+
+The same layout serves other model types. Only the files inside the version folder change:
+
+| Backend | Version folder contains |
+|---|---|
+| `python` (this lab) | `model.py` |
+| `onnxruntime` | `model.onnx` |
+| `pytorch` | `model.pt` (TorchScript) |
+| `tensorrt` | `model.plan` (compiled engine) |
+| `vllm` | `model.json` (vLLM engine arguments) |
+| `tensorrtllm` | compiled TensorRT-LLM engine files |
+
+### 🏗️ What we deploy
+
+![what we deploy](images/02-what-we-deploy.png)
+
+---
+
+## 1️⃣ The model configuration
+
+File: [`model_repository/qwen/config.pbtxt`](./model_repository/qwen/config.pbtxt)
+```
+name: "qwen"                 # must match the folder name
+backend: "python"            # run 1/model.py
+max_batch_size: 0            # no automatic batching by Triton
+
+input [
+  { name: "text_input"  data_type: TYPE_STRING  dims: [ 1 ] },
+  { name: "max_tokens"  data_type: TYPE_INT32   dims: [ 1 ]  optional: true }
+]
+output [
+  { name: "text_output" data_type: TYPE_STRING  dims: [ 1 ] }
+]
+
+instance_group [ { kind: KIND_CPU  count: 1 } ]     # KIND_GPU on a GPU node
+
+parameters: { key: "model_path" value: { string_value: "/models/Qwen2.5-0.5B-Instruct" } }
+```
+- Triton is **typed**: every input and output has a name, a data type and a shape. Requests that do not match are rejected before your code runs.
+- `instance_group.count` = how many copies of the model are loaded, to serve requests in parallel.
+- `parameters` = custom values your code can read.
+
+## 2️⃣ The Python backend code
+
+File: [`model_repository/qwen/1/model.py`](./model_repository/qwen/1/model.py)
+
+![2 the python backend code](images/03-2-the-python-backend-code.png)
+
+- `initialize()` runs **once** when Triton loads the model: it reads `model_path` from `config.pbtxt` and loads the tokenizer and weights with Hugging Face Transformers.
+- `execute()` runs for **every batch of requests**: it reads the `text_input` tensor, applies the chat template, generates, and returns a `text_output` tensor.
+
+## 3️⃣ The manifest
+
+File: [`manifests/triton.yaml`](./manifests/triton.yaml)
+
+| Part | Why |
+|---|---|
+| `image: nvcr.io/nvidia/tritonserver:26.11-py3` | Official image from NVIDIA's registry (NGC). Contains every backend, which is why it is about 9 GB. `26.11` means November 2026 |
+| `pip install torch transformers` at start | The Python backend needs them. 🏭 In production, bake them into your own image instead (see below) |
+| `cp /config/... /model_repository/...` | Builds a clean repository folder from the ConfigMap. Triton must not scan the ConfigMap mount directly (see trap below) |
+| `tritonserver --model-repository=/model_repository` | Starts Triton and loads every model it finds |
+| Ports 8000, 8001, 8002 | HTTP, gRPC, Prometheus metrics |
+| Probes on `/v2/health/ready` and `/v2/health/live` | Standard Triton health endpoints |
+| `/dev/shm` volume | The Python backend exchanges tensors with the server through shared memory |
+
+### 🪤 Trap: `failed to load model '..data'` and `error: creating server: Internal - failed to load all models`
+A ConfigMap mounted as a volume contains hidden folders (`..data`, `..2026_12_16_...`) that Kubernetes uses for updates. If Triton reads that folder directly, it treats them as models, fails to load them, and **exits**. ✅ Fix: copy the files into a clean `emptyDir` at start, as the manifest does.
+
+### 🏭 Production image instead of pip at start
+```dockerfile
+FROM nvcr.io/nvidia/tritonserver:26.11-py3
+RUN pip install --no-cache-dir torch==2.9.1 transformers==4.57.6
+```
+And keep the model repository in S3: `tritonserver --model-repository=s3://my-bucket/model_repository`.
+
+---
+
+## ▶️ Run the lab step by step
+
+### Step 1: Deploy
+```bash
+cd labs/05-triton
+./scripts/01-deploy.sh
+```
+The script packs `config.pbtxt` and `model.py` into the ConfigMap `triton-model-repo`, applies the manifest, and waits.
+👀 Watch it in a second terminal:
+```bash
+kubectl -n llm-lab logs -f deploy/triton
+```
+✅ The log ends with the model table and the three services:
+```
+I1216 14:36:01.906763 1 model_lifecycle.cc:854] "successfully loaded 'qwen'"
+I1216 14:36:01.922154 1 grpc_server.cc:2635] "Started GRPCInferenceService at 0.0.0.0:8001"
+I1216 14:36:01.922491 1 http_server.cc:5022] "Started HTTPService at 0.0.0.0:8000"
+I1216 14:36:01.963987 1 http_server.cc:421] "Started Metrics Service at 0.0.0.0:8002"
+```
+💡 Normal messages on a machine without a GPU: `CudaDriverHelper has not been initialized`, `CUDA driver version is insufficient`, `Cannot get CUDA device count`, `Unable to destroy DCGM group`. Triton looks for a GPU, finds none, and continues on CPU. Also normal: pip's `Running pip as the 'root' user` warning.
+
+⏱️ With the image already pulled, the pod is ready in about 70 seconds (about 50 of them are the pip install).
+
+### Step 2: Test
+```bash
+./scripts/02-test.sh
+```
+✅ Expected:
+```
+=== GET /v2: server name, version and extensions ===
+{ "name": "triton", "version": "2.75.0", "extensions": [ "classification", "sequence", "model_repository", ... ] }
+
+=== POST /v2/repository/index: models found in the model repository ===
+{"name":"qwen","version":"1","state":"READY"}
+
+=== GET /v2/models/qwen/config: the config.pbtxt as Triton understood it ===
+{"name":"qwen","backend":"python","input":[{"name":"text_input","data_type":"TYPE_STRING"},{"name":"max_tokens","data_type":"TYPE_INT32"}],"output":[{"name":"text_output","data_type":"TYPE_STRING"}]}
+
+=== POST /v2/models/qwen/generate (same question as Lab 02) ===
+{
+  "model_name": "qwen",
+  "model_version": "1",
+  "text_output": "Kubernetes is an open-source platform for managing and deploying containerized applications on a cluster of servers. ..."
+}
+
+=== POST /v2/models/qwen/infer: the general tensor API every Triton model has ===
+{"name":"text_output","datatype":"BYTES","data":["Sure! Three of the most famous and well-known planets in our solar system are: ..."]}
+
+=== Metrics on port 8002 ===
+nv_inference_request_success{model="qwen",version="1"} 3
+nv_inference_count{model="qwen",version="1"} 3
+nv_inference_exec_count{model="qwen",version="1"} 3
+```
+🔍 Two ways to call the same model:
+- **`/generate`**: simple JSON, the keys match the input names (`text_input`, `max_tokens`). Made for text generation.
+- **`/infer`**: the general tensor API every Triton model has (images, audio, tables). You send named tensors with a datatype and a shape.
+
+🔍 See the repository Triton built:
+```bash
+kubectl -n llm-lab exec deploy/triton -- ls -R /model_repository
+```
+
+### Step 3: Cleanup 🧹
+```bash
+./scripts/03-cleanup.sh
+```
+
+---
+
+## ⚖️ Where Triton fits
+
+| | vLLM (Lab 02) | Triton (this lab) |
+|---|---|---|
+| What it is | An LLM engine with a server | A general inference server that runs many engines |
+| Models per server | One | Many, of any type, each with versions |
+| API | OpenAI | KServe v2 (+ OpenAI frontend available) |
+| LLMs in production | Directly | Through the `vllm` or `tensorrtllm` backend |
+| Strength | Simple, fast LLM serving | One platform for every model type, ensembles (pre-processing + model + post-processing) |
+
+## 🏭 What changes in production
+
+- GPU nodes, `instance_group [ { kind: KIND_GPU } ]`, and for LLMs the **vLLM backend** (`tritonserver:<version>-vllm-python-py3`) or the **TensorRT-LLM backend** (`tritonserver:<version>-trtllm-python-py3`) instead of the Python backend.
+- Model repository in S3/GCS, with `--model-control-mode=explicit` to load and unload models through the API.
+- Triton under KServe: the `kserve-tritonserver` runtime you saw in Lab 03 runs Triton behind an InferenceService.
+- Prometheus scraping port 8002, with Grafana dashboards for latency and GPU use.
+
+## 🆘 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Pod in `ContainerCreating` for a long time | The 9 GB image is downloading. Pre-pull with `./setup/scripts/03-prepull-images.sh --all` |
+| `kubectl` returns `Forbidden` or `connection refused` while the image unpacks | The laptop is busy unpacking a very large image. Wait 1 to 2 minutes |
+| `failed to load model '..data'` | Triton is reading the ConfigMap mount directly. Use the copy step in the manifest |
+| `ModuleNotFoundError: No module named 'torch'` | The pip install failed (no internet?). `kubectl -n llm-lab logs deploy/triton` shows why |
+| `unexpected inference input 'xyz'` | The request uses a name that is not in `config.pbtxt`. Names must match exactly |
+| Apple Silicon Mac | The image is published for arm64 too. Works, but the first pull is just as large |
+
+## 📚 References
+
+- Triton documentation: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/
+- Model repository layout: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html
+- Model configuration (`config.pbtxt`): https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html
+- Python backend: https://github.com/triton-inference-server/python_backend
+- Generate extension (`/generate`): https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/protocol/extension_generate.html
+- KServe v2 inference protocol: https://kserve.github.io/website/docs/concepts/architecture/data-plane/v2-protocol
+- vLLM backend for Triton: https://github.com/triton-inference-server/vllm_backend
+- TensorRT-LLM backend for Triton: https://github.com/triton-inference-server/tensorrtllm_backend
+- Triton container release notes: https://docs.nvidia.com/deeplearning/triton-inference-server/release-notes/
+- Triton images on NGC: https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tritonserver
+
+
+
+================================================
+FILE: labs/05-triton/images/01-the-model-repository.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    R["📁 /model_repository"] --> M["📁 qwen<br/>model name"]
+    M --> C["📝 config.pbtxt<br/>backend, inputs, outputs"]
+    M --> V["📁 1<br/>version number"]
+    V --> P["🐍 model.py<br/>Python backend code"]
+    P -.->|"loads weights from"| W[("💾 /models/Qwen2.5-0.5B-Instruct<br/>PVC model-store")]
+    class R store
+    class M store
+    class V store
+    class C step
+    class P eng
+    class W store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/05-triton/images/02-what-we-deploy.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    U["💻 curl"] -->|"port-forward 8000, 8002"| S["🔀 Service triton<br/>8000 http, 8001 grpc, 8002 metrics"]
+    S --> T["🟩 Pod triton<br/>tritonserver:26.11-py3"]
+    CM["🗂️ ConfigMap triton-model-repo<br/>config.pbtxt + model.py"] -->|"copied at start into<br/>/model_repository"| T
+    P[("💾 PVC model-store")] -->|"weights, read-only"| T
+    class U ext
+    class S k8s
+    class T eng
+    class CM store
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/05-triton/images/03-2-the-python-backend-code.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+---
+sequenceDiagram
+    participant T as 🟩 Triton server
+    participant M as 🐍 model.py
+    T->>M: initialize(args) once at load
+    M->>M: load tokenizer and weights from /models
+    T->>M: execute(requests) for each batch
+    M->>M: text_input to chat template, tokenize, generate, decode
+    M-->>T: InferenceResponse with text_output
+
+
+
+================================================
+FILE: labs/05-triton/manifests/triton.yaml
+================================================
+# NVIDIA Triton Inference Server running the "qwen" model from a model repository.
+# The repository (config.pbtxt + model.py) comes from the ConfigMap "triton-model-repo",
+# created by scripts/01-deploy.sh from the files in ../model_repository/.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: triton
+  namespace: llm-lab
+  labels:
+    app: triton
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: triton
+  template:
+    metadata:
+      labels:
+        app: triton
+    spec:
+      containers:
+        - name: triton
+          # Official image from NVIDIA's registry (NGC). Large (about 9 GB) because it ships every backend.
+          # It also runs on nodes without a GPU: CPU models (Python, ONNX Runtime, OpenVINO) work.
+          image: nvcr.io/nvidia/tritonserver:26.11-py3
+          command: ["bash", "-c"]
+          args:
+            - |
+              # The Python backend needs PyTorch and Transformers. Installed at start for this lab;
+              # in production you bake them into your own image (see README).
+              pip install --quiet --no-cache-dir --break-system-packages \
+                torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+              pip install --quiet --no-cache-dir --break-system-packages transformers==4.57.6
+              # Build the model repository folder from the ConfigMap files.
+              # (Triton must not scan the ConfigMap mount directly: Kubernetes adds hidden
+              #  "..data" folders there, and Triton would try to load them as models.)
+              mkdir -p /model_repository/qwen/1
+              cp /config/config.pbtxt /model_repository/qwen/config.pbtxt
+              cp /config/model.py     /model_repository/qwen/1/model.py
+              exec tritonserver \
+                --model-repository=/model_repository \
+                --log-verbose=0
+          ports:
+            - {name: http, containerPort: 8000}     # HTTP/REST (KServe v2 protocol)
+            - {name: grpc, containerPort: 8001}     # gRPC
+            - {name: metrics, containerPort: 8002}  # Prometheus metrics
+          volumeMounts:
+            - name: model-files
+              mountPath: /config
+              readOnly: true
+            - name: model-repository
+              mountPath: /model_repository
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+          resources:
+            requests:
+              cpu: "2"
+              memory: 3Gi
+            limits:
+              memory: 5Gi
+          # pip install + model load take a few minutes on the first start
+          startupProbe:
+            httpGet: {path: /v2/health/ready, port: http}
+            periodSeconds: 10
+            failureThreshold: 90        # up to 15 minutes
+          readinessProbe:
+            httpGet: {path: /v2/health/ready, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /v2/health/live, port: http}
+            periodSeconds: 30
+      volumes:
+        - name: model-files              # config.pbtxt and model.py from the ConfigMap
+          configMap:
+            name: triton-model-repo
+        - name: model-repository         # the clean folder Triton reads
+          emptyDir: {}
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+        - name: shm                      # the Python backend talks to Triton through shared memory
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: triton
+  namespace: llm-lab
+spec:
+  selector:
+    app: triton
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+    - {name: grpc, port: 8001, targetPort: grpc}
+    - {name: metrics, port: 8002, targetPort: metrics}
+
+
+
+================================================
+FILE: labs/05-triton/model_repository/qwen/config.pbtxt
+================================================
+# Triton model configuration for the model "qwen".
+# Triton reads this file to learn the model's name, which backend runs it,
+# and the exact inputs and outputs it accepts.
+
+name: "qwen"                 # must match the folder name
+backend: "python"            # run 1/model.py with Triton's Python backend
+max_batch_size: 0            # this model does its own batching (none here)
+
+input [
+  {
+    name: "text_input"       # the user's question
+    data_type: TYPE_STRING
+    dims: [ 1 ]
+  },
+  {
+    name: "max_tokens"       # optional: how many tokens to generate
+    data_type: TYPE_INT32
+    dims: [ 1 ]
+    optional: true
+  }
+]
+
+output [
+  {
+    name: "text_output"      # the generated answer
+    data_type: TYPE_STRING
+    dims: [ 1 ]
+  }
+]
+
+instance_group [
+  {
+    kind: KIND_CPU           # KIND_GPU on a GPU node
+    count: 1                 # copies of the model loaded in memory
+  }
+]
+
+# Custom settings passed to model.py
+parameters: {
+  key: "model_path"
+  value: { string_value: "/models/Qwen2.5-0.5B-Instruct" }
+}
+
+
+
+================================================
+FILE: labs/05-triton/model_repository/qwen/1/model.py
+================================================
+"""Triton Python backend model: Qwen2.5-0.5B-Instruct with Hugging Face Transformers on CPU.
+
+Triton calls initialize() once when the model loads, and execute() for every batch of requests.
+"""
+import json
+
+import numpy as np
+import torch
+import triton_python_backend_utils as pb_utils
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+
+class TritonPythonModel:
+    def initialize(self, args):
+        config = json.loads(args["model_config"])
+        path = config["parameters"]["model_path"]["string_value"]
+        self.tokenizer = AutoTokenizer.from_pretrained(path)
+        self.model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float32)
+        self.model.eval()
+
+    def execute(self, requests):
+        responses = []
+        for request in requests:
+            question = pb_utils.get_input_tensor_by_name(request, "text_input").as_numpy().flatten()[0]
+            question = question.decode() if isinstance(question, bytes) else str(question)
+
+            max_tokens = pb_utils.get_input_tensor_by_name(request, "max_tokens")
+            max_tokens = int(max_tokens.as_numpy().flatten()[0]) if max_tokens is not None else 64
+
+            # Same chat template as vLLM and llama.cpp use, read from tokenizer_config.json
+            prompt = self.tokenizer.apply_chat_template(
+                [{"role": "user", "content": question}], tokenize=False, add_generation_prompt=True
+            )
+            inputs = self.tokenizer(prompt, return_tensors="pt")
+            with torch.no_grad():
+                output = self.model.generate(**inputs, max_new_tokens=max_tokens, do_sample=False)
+            new_tokens = output[0][inputs["input_ids"].shape[1]:]
+            answer = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+
+            responses.append(pb_utils.InferenceResponse(
+                output_tensors=[pb_utils.Tensor("text_output", np.array([answer], dtype=object))]
+            ))
+        return responses
+
+
+
+================================================
+FILE: labs/05-triton/scripts/01-deploy.sh
+================================================
+#!/usr/bin/env bash
+# Packs the model repository into a ConfigMap, deploys Triton and waits until the model is ready.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl -n llm-lab create configmap triton-model-repo \
+  --from-file=config.pbtxt=model_repository/qwen/config.pbtxt \
+  --from-file=model.py=model_repository/qwen/1/model.py \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl apply -f manifests/triton.yaml
+
+echo "First run pulls a ~9 GB image, then installs PyTorch. This can take 15 to 30 minutes."
+echo "To watch it in another terminal:  kubectl -n llm-lab logs -f deploy/triton"
+kubectl -n llm-lab rollout status deploy/triton --timeout=40m
+kubectl -n llm-lab get pods -l app=triton
+
+
+
+================================================
+FILE: labs/05-triton/scripts/02-test.sh
+================================================
+#!/usr/bin/env bash
+# Calls Triton's standard endpoints and asks the model a question.
+set -euo pipefail
+
+PORT="${PORT:-8000}"
+kubectl -n llm-lab port-forward svc/triton "$PORT:8000" 8002:8002 >/dev/null &
+PF=$!
+trap 'kill $PF 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do curl -sf "http://localhost:$PORT/v2/health/ready" >/dev/null && break; sleep 1; done
+
+echo "=== GET /v2: server name, version and extensions ==="
+curl -s "http://localhost:$PORT/v2" | jq '{name, version, extensions}'
+
+echo
+echo "=== POST /v2/repository/index: models found in the model repository ==="
+curl -s -X POST "http://localhost:$PORT/v2/repository/index" | jq -c '.[]'
+
+echo
+echo "=== GET /v2/models/qwen/config: the config.pbtxt as Triton understood it ==="
+curl -s "http://localhost:$PORT/v2/models/qwen/config" | jq -c '{name, backend, input: [.input[] | {name, data_type}], output: [.output[] | {name, data_type}]}'
+
+echo
+echo "=== POST /v2/models/qwen/generate (same question as Lab 02) ==="
+curl -s "http://localhost:$PORT/v2/models/qwen/generate" \
+  -H "Content-Type: application/json" \
+  -d '{"text_input": "Explain Kubernetes in two short sentences.", "max_tokens": 80}' | jq .
+
+echo
+echo "=== POST /v2/models/qwen/infer: the general tensor API every Triton model has ==="
+curl -s "http://localhost:$PORT/v2/models/qwen/infer" \
+  -H "Content-Type: application/json" \
+  -d '{"inputs": [
+        {"name": "text_input", "datatype": "BYTES", "shape": [1], "data": ["Name three planets."]},
+        {"name": "max_tokens", "datatype": "INT32", "shape": [1], "data": [40]}
+      ]}' | jq -c '.outputs[0] | {name, datatype, data}'
+
+echo
+echo "=== Metrics on port 8002 ==="
+curl -s "http://localhost:8002/metrics" | grep -E '^nv_inference_(request_success|count|exec_count)\{' || true
+
+
+
+================================================
+FILE: labs/05-triton/scripts/03-cleanup.sh
+================================================
+#!/usr/bin/env bash
+# Removes Triton and its model repository ConfigMap.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+kubectl delete -f manifests/triton.yaml --ignore-not-found
+kubectl -n llm-lab delete configmap triton-model-repo --ignore-not-found
+
+
+
+================================================
+FILE: labs/06-ray-serve/README.md
+================================================
+# ☀️ Lab 06: Serve the model with Ray Serve on KubeRay
+
+**Ray** is a framework for running Python across many machines. **Ray Serve** is its model serving library, and **KubeRay** is the Kubernetes operator that runs Ray clusters. Here you deploy the Qwen model as a Ray Serve application inside a Ray cluster (one head + one worker), described by a single `RayService` object.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 40 minutes (first run: 1 GB image + PyTorch install, about 9 minutes) |
+| ✅ **Before you start** | [setup](../../setup/) done. Previous lab cleaned up to free memory |
+| 💻 **Runs on** | Mac, Windows (Git Bash), Linux. CPU only |
+
+## 🎯 What you will learn
+
+- ✅ Ray's building blocks: cluster, head, workers, actors, Serve deployments and replicas
+- ✅ The KubeRay operator and its three objects: `RayCluster`, `RayJob`, `RayService`
+- ✅ Writing a Ray Serve application in Python (FastAPI + Transformers)
+- ✅ How Ray places model replicas on workers, and how to scale them
+- ✅ The Ray Dashboard
+
+## ⚡ Quick run (copy and paste)
+
+From the repository root:
+```bash
+cd labs/06-ray-serve
+./scripts/01-install-kuberay.sh   # one time: KubeRay operator (about 1 minute)
+./scripts/02-deploy.sh            # app ConfigMap + RayService, wait until Ready
+./scripts/03-test.sh              # app status + chat request
+./scripts/04-dashboard.sh         # Ray Dashboard at http://localhost:8265 (Ctrl+C to stop)
+./scripts/05-cleanup.sh           # delete the RayService
+```
+
+---
+
+## 🧠 Ray in five words
+
+| Word | Meaning |
+|---|---|
+| 🏢 **Ray cluster** | A group of processes on one or many machines that act as one Python runtime |
+| 👑 **Head node** | Coordinates the cluster: global state (GCS), dashboard, Serve controller, HTTP proxy |
+| 👷 **Worker node** | Runs the actual work |
+| 🎭 **Actor** | A Python object that lives in a process on some node and keeps its state (here: the loaded model) |
+| 📦 **Serve deployment / replica** | A class you mark with `@serve.deployment`. Ray runs it as one or more replicas (actors) and load-balances requests across them |
+
+KubeRay adds three Kubernetes objects:
+
+| Object | Use |
+|---|---|
+| `RayCluster` | A long-running Ray cluster |
+| `RayJob` | A cluster that runs one job (for example fine-tuning) and is then deleted |
+| **`RayService`** (this lab) | A cluster + a Serve application, with zero-downtime upgrades |
+
+### 🏗️ What we deploy
+
+![what we deploy](images/01-what-we-deploy.png)
+
+---
+
+## 1️⃣ The application code
+
+File: [`app/qwen_app.py`](./app/qwen_app.py)
+```python
+@serve.deployment(
+    num_replicas=1,                      # copies of the model
+    ray_actor_options={"num_cpus": 2},   # CPUs reserved per replica
+    max_ongoing_requests=4,              # requests one replica handles at once
+)
+@serve.ingress(api)                      # api = FastAPI(): normal HTTP routes
+class QwenChat:
+    def __init__(self):                  # runs once per replica: load the model
+        ...
+    @api.post("/v1/chat/completions")    # runs for every request
+    def chat(self, body: dict):
+        ...
+
+app = QwenChat.bind()                    # the object Ray Serve starts
+```
+- Each replica is a Ray **actor**. `__init__` loads the model once, and the actor keeps it in memory.
+- `ray_actor_options={"num_cpus": 2}` is how Ray decides **where** a replica can run. Our worker offers 2 CPUs, so one replica fits on it.
+- `import torch` is inside `__init__` on purpose: only the worker that runs the replica needs PyTorch, not the head.
+
+## 2️⃣ The RayService manifest
+
+File: [`manifests/rayservice.yaml`](./manifests/rayservice.yaml). It has two parts.
+
+**Part 1: the Serve application** (the same format as a Ray Serve config file)
+```yaml
+serveConfigV2: |
+  applications:
+    - name: qwen
+      import_path: qwen_app:app     # file qwen_app.py, variable app
+      route_prefix: /
+      deployments:
+        - name: QwenChat
+          num_replicas: 1
+```
+
+**Part 2: the Ray cluster**
+
+| Setting | Why |
+|---|---|
+| `rayVersion: "2.61.0"` + `image: rayproject/ray:2.61.0-py312-cpu` | The Ray version must match in the image and the spec. `-cpu` images have no CUDA (smaller) |
+| Head `num-cpus: "0"` | Ray schedules no replicas on the head. It only coordinates, which is the recommended setup |
+| Worker `num-cpus: "2"` | The worker offers 2 CPUs, matching the replica's `num_cpus: 2` |
+| `PYTHONPATH=/home/ray/app` + ConfigMap mount | Makes `qwen_app.py` importable on every node without building an image |
+| Worker `initContainers: install-deps` | Installs PyTorch + Transformers into `/deps` before Ray starts. 🏭 In production, build your own image `FROM rayproject/ray` instead |
+| Worker memory limit 4Gi | Ray worker processes + float32 model (~2 GB) |
+
+## 3️⃣ How a deploy happens
+
+![3 how a deploy happens](images/02-3-how-a-deploy-happens.png)
+
+---
+
+## ▶️ Run the lab step by step
+
+### Step 1: Install the KubeRay operator (one time)
+```bash
+cd labs/06-ray-serve
+./scripts/01-install-kuberay.sh
+```
+✅ Expected:
+```
+NAME                                READY   STATUS    RESTARTS   AGE
+kuberay-operator-67bb7bdc56-4hb75   1/1     Running   0          36s
+rayclusters.ray.io                           2026-12-16T14:20:43Z
+raycronjobs.ray.io                           2026-12-16T14:20:43Z
+rayjobs.ray.io                               2026-12-16T14:20:45Z
+rayservices.ray.io                           2026-12-16T14:20:46Z
+```
+
+### Step 2: Deploy
+```bash
+./scripts/02-deploy.sh
+```
+👀 Watch it in a second terminal: `kubectl -n llm-lab get pods -w`. The worker shows `Init:0/2` (KubeRay's "wait for head" + our dependency install), then `Running`.
+
+✅ Expected (about 9 minutes the first time):
+```
+NAME   SERVICE STATUS   NUM SERVE ENDPOINTS
+qwen   Running          2
+
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/qwen-4hnmc-cpu-workers-worker-4wgc2   1/1     Running   0          8m50s
+pod/qwen-4hnmc-head-lwpd8                 1/1     Running   0          8m50s
+```
+💡 `qwen-4hnmc` is the RayCluster that KubeRay created for this RayService. On an upgrade, KubeRay starts a new cluster with a new suffix, moves traffic, then deletes the old one: zero downtime.
+
+### Step 3: Test
+```bash
+./scripts/03-test.sh
+```
+✅ Expected:
+```
+=== Ray Serve application status (from the RayService object) ===
+{
+  "qwen": {
+    "status": "RUNNING",
+    "deployments": {
+      "QwenChat": "HEALTHY"
+    }
+  }
+}
+
+=== GET /v1/models ===
+{"object":"list","data":[{"id":"qwen","object":"model"}]}
+
+=== POST /v1/chat/completions (same question as Lab 02) ===
+{
+  "answer": "Kubernetes is an open-source platform for managing and deploying containerized applications on a cluster of servers. ...",
+  "usage": {
+    "prompt_tokens": 37,
+    "completion_tokens": 43
+  }
+}
+```
+
+### Step 4: Ray Dashboard 📊
+```bash
+./scripts/04-dashboard.sh
+```
+Open **http://localhost:8265**. Look at:
+- **Cluster**: the head and the worker node, CPU and memory use.
+- **Serve**: application `qwen`, deployment `QwenChat`, its replica and which node it runs on.
+- **Actors**: the Serve controller, the HTTP proxy, and the replica.
+
+Press Ctrl+C to stop.
+
+### Step 5: Try scaling (optional) 📈
+In `manifests/rayservice.yaml`, set `num_replicas: 2` and worker `replicas: 2`, `minReplicas: 2`, `maxReplicas: 2`, then `kubectl apply -f manifests/rayservice.yaml`. ⚠️ A second worker needs about 3 more GB of memory, so this only fits if Docker has 12 GB or more.
+
+### Step 6: Cleanup 🧹
+```bash
+./scripts/05-cleanup.sh
+```
+To remove KubeRay too: `helm uninstall kuberay-operator -n kuberay`.
+
+---
+
+## ⚖️ When to choose Ray Serve
+
+| | KServe (Lab 03) | Ray Serve (this lab) |
+|---|---|---|
+| You write | YAML only | Python code + YAML |
+| Unit of scaling | Pods | Replicas (actors) placed by Ray on worker pods |
+| Strength | Standard, declarative, many runtimes | Custom Python logic, pipelines of several models, fine-grained resources (for example 0.5 GPU per replica) |
+| LLM path in production | vLLM runtime | `ray.serve.llm` (vLLM inside Ray Serve) |
+
+## 🏭 What changes in production
+
+- **Ray Serve LLM** (`from ray.serve.llm import LLMConfig, build_openai_app`) runs vLLM inside Ray Serve on GPUs and gives a full OpenAI-compatible API, with autoscaling and multi-node models.
+- Your own image with code and dependencies baked in, instead of a ConfigMap and pip at start.
+- Autoscaling: `autoscaling_config` on the deployment (replicas) + `enableInTreeAutoscaling: true` on the cluster (worker pods).
+- GPU workers: `ray_actor_options={"num_gpus": 1}` and `nvidia.com/gpu: 1` on the worker group.
+
+## 🆘 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Worker stuck in `Init:1/2` for a long time | The dependency install is running (about 3 minutes). `kubectl -n llm-lab logs <worker-pod> -c install-deps` |
+| Worker `Pending`, `Insufficient cpu` | Another lab is still running. Run its cleanup script |
+| App status `DEPLOY_FAILED` | `kubectl -n llm-lab describe rayservice qwen`, then check the replica log in the Ray Dashboard (Serve tab) |
+| `ModuleNotFoundError: qwen_app` | The ConfigMap `qwen-app` is missing. Run `./scripts/02-deploy.sh` again |
+| `Unable to listen on port 8000` | Another port-forward is open. Close it, or `PORT=8001 ./scripts/03-test.sh` |
+
+## 📚 References
+
+- Ray Serve: https://docs.ray.io/en/latest/serve/index.html
+- Ray Serve key concepts: https://docs.ray.io/en/latest/serve/key-concepts.html
+- KubeRay overview: https://docs.ray.io/en/latest/cluster/kubernetes/index.html
+- RayService guide: https://docs.ray.io/en/latest/cluster/kubernetes/getting-started/rayservice-quick-start.html
+- Ray Serve config files (`serveConfigV2` format): https://docs.ray.io/en/latest/serve/production-guide/config.html
+- Ray Serve LLM: https://docs.ray.io/en/latest/serve/llm/index.html
+- KubeRay Helm charts: https://github.com/ray-project/kuberay-helm
+- Ray images: https://hub.docker.com/r/rayproject/ray/tags
+- Ray Dashboard: https://docs.ray.io/en/latest/ray-observability/getting-started.html
+
+
+
+================================================
+FILE: labs/06-ray-serve/app/qwen_app.py
+================================================
+"""Ray Serve application: Qwen2.5-0.5B-Instruct with Hugging Face Transformers on CPU.
+
+It exposes a small OpenAI-style endpoint, POST /v1/chat/completions, so it can be tested
+with the same request as the other labs.
+"""
+import time
+
+from fastapi import FastAPI
+from ray import serve
+
+api = FastAPI()
+MODEL_PATH = "/models/Qwen2.5-0.5B-Instruct"
+
+
+@serve.deployment(
+    num_replicas=1,                            # copies of the model; Ray places each on a worker
+    ray_actor_options={"num_cpus": 2},         # CPUs reserved per replica
+    max_ongoing_requests=4,                    # requests one replica handles at the same time
+)
+@serve.ingress(api)
+class QwenChat:
+    def __init__(self):
+        # Imported here, not at the top: only the worker that runs this replica needs PyTorch.
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.torch = torch
+        self.tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
+        self.model = AutoModelForCausalLM.from_pretrained(MODEL_PATH, dtype=torch.float32)
+        self.model.eval()
+
+    @api.get("/v1/models")
+    def models(self):
+        return {"object": "list", "data": [{"id": "qwen", "object": "model"}]}
+
+    @api.post("/v1/chat/completions")
+    def chat(self, body: dict):
+        prompt = self.tokenizer.apply_chat_template(
+            body["messages"], tokenize=False, add_generation_prompt=True
+        )
+        inputs = self.tokenizer(prompt, return_tensors="pt")
+        with self.torch.no_grad():
+            output = self.model.generate(
+                **inputs, max_new_tokens=body.get("max_tokens", 64), do_sample=False
+            )
+        new_tokens = output[0][inputs["input_ids"].shape[1]:]
+        answer = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+        return {
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": "qwen",
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": answer}}],
+            "usage": {
+                "prompt_tokens": inputs["input_ids"].shape[1],
+                "completion_tokens": len(new_tokens),
+            },
+        }
+
+
+# Ray Serve looks for this name: import_path "qwen_app:app" in the RayService
+app = QwenChat.bind()
+
+
+
+================================================
+FILE: labs/06-ray-serve/images/01-what-we-deploy.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    U["💻 curl"] -->|"port-forward 8000"| SS["🔀 Service qwen-serve-svc<br/>port 8000"]
+    U2["🌐 browser"] -->|"port-forward 8265"| HS["🔀 Service qwen-head-svc<br/>dashboard 8265"]
+    subgraph rc["☀️ Ray cluster created by KubeRay"]
+        subgraph head["👑 Head pod: num-cpus 0"]
+            G["GCS + Dashboard"]
+            CT["Serve controller"]
+            PX["HTTP proxy"]
+        end
+        subgraph worker["👷 Worker pod: num-cpus 2"]
+            R["🎭 Replica QwenChat<br/>model loaded in memory"]
+        end
+    end
+    SS --> PX
+    HS --> G
+    PX -->|"routes request"| R
+    CT -.->|"creates and watches"| R
+    CM["🗂️ ConfigMap qwen-app<br/>qwen_app.py"] -.-> head
+    CM -.-> worker
+    P[("💾 PVC model-store")] -->|"read-only"| worker
+    class U ext
+    class U2 ext
+    class SS k8s
+    class HS k8s
+    class G step
+    class CT step
+    class PX step
+    class R eng
+    class CM store
+    class P store
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/06-ray-serve/images/02-3-how-a-deploy-happens.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+---
+sequenceDiagram
+    participant Y as 📝 You
+    participant K as 🤖 KubeRay operator
+    participant H as 👑 Head pod
+    participant W as 👷 Worker pod
+    Y->>K: kubectl apply RayService qwen
+    K->>H: create head pod
+    K->>W: create worker pod
+    W->>W: init container installs torch + transformers
+    W->>H: join the Ray cluster
+    K->>H: submit serveConfigV2 to the dashboard API
+    H->>W: start replica QwenChat, load the model
+    K->>Y: RayService Ready, Service qwen-serve-svc points to the cluster
+
+
+
+================================================
+FILE: labs/06-ray-serve/manifests/rayservice.yaml
+================================================
+# A RayService = a Ray cluster (head + workers) + a Ray Serve application running on it.
+# The KubeRay operator creates the pods, deploys the app, and replaces the cluster on upgrades.
+apiVersion: ray.io/v1
+kind: RayService
+metadata:
+  name: qwen
+  namespace: llm-lab
+spec:
+  # ---- Part 1: the Serve application (same format as a Ray Serve config file) ----
+  serveConfigV2: |
+    applications:
+      - name: qwen
+        import_path: qwen_app:app          # file qwen_app.py, variable "app"
+        route_prefix: /
+        deployments:
+          - name: QwenChat
+            num_replicas: 1                 # change to 2 to run two copies (needs a second worker)
+
+  # ---- Part 2: the Ray cluster ----
+  rayClusterConfig:
+    rayVersion: "2.61.0"
+    headGroupSpec:
+      rayStartParams:
+        num-cpus: "0"                       # keep model replicas off the head; it only coordinates
+        dashboard-host: 0.0.0.0
+      template:
+        spec:
+          containers:
+            - name: ray-head
+              image: rayproject/ray:2.61.0-py312-cpu
+              env:
+                - {name: PYTHONPATH, value: /home/ray/app}
+              ports:
+                - {name: gcs, containerPort: 6379}
+                - {name: dashboard, containerPort: 8265}
+                - {name: client, containerPort: 10001}
+                - {name: serve, containerPort: 8000}
+              volumeMounts:
+                - {name: app, mountPath: /home/ray/app}
+              resources:
+                requests: {cpu: 500m, memory: 1Gi}
+                limits: {memory: 2Gi}
+          volumes:
+            - name: app
+              configMap: {name: qwen-app}
+
+    workerGroupSpecs:
+      - groupName: cpu-workers
+        replicas: 1
+        minReplicas: 1
+        maxReplicas: 1
+        rayStartParams:
+          num-cpus: "2"                     # what Ray may schedule on this worker
+        template:
+          spec:
+            # Installs PyTorch and Transformers into a shared folder before Ray starts.
+            # In production you build your own image FROM rayproject/ray with these installed.
+            initContainers:
+              - name: install-deps
+                image: rayproject/ray:2.61.0-py312-cpu
+                command: ["bash", "-c"]
+                args:
+                  - |
+                    set -e
+                    pip install --quiet --no-cache-dir --target /deps torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+                    pip install --quiet --no-cache-dir --target /deps transformers==4.57.6
+                volumeMounts:
+                  - {name: deps, mountPath: /deps}
+            containers:
+              - name: ray-worker
+                image: rayproject/ray:2.61.0-py312-cpu
+                env:
+                  - {name: PYTHONPATH, value: "/home/ray/app:/deps"}
+                volumeMounts:
+                  - {name: app, mountPath: /home/ray/app}
+                  - {name: deps, mountPath: /deps}
+                  - {name: models, mountPath: /models, readOnly: true}
+                resources:
+                  requests: {cpu: "2", memory: 3Gi}
+                  limits: {memory: 4Gi}
+            volumes:
+              - name: app
+                configMap: {name: qwen-app}
+              - name: deps
+                emptyDir: {}
+              - name: models
+                persistentVolumeClaim: {claimName: model-store}
+
+
+
+================================================
+FILE: labs/06-ray-serve/scripts/01-install-kuberay.sh
+================================================
+#!/usr/bin/env bash
+# Installs the KubeRay operator, which manages RayCluster, RayService and RayJob objects.
+set -euo pipefail
+
+helm repo add kuberay https://ray-project.github.io/kuberay-helm/ --force-update >/dev/null
+helm upgrade -i kuberay-operator kuberay/kuberay-operator \
+  --version 1.8.0 \
+  --namespace kuberay --create-namespace \
+  --wait
+
+kubectl -n kuberay get pods
+kubectl get crd | grep ray.io
+
+
+
+================================================
+FILE: labs/06-ray-serve/scripts/02-deploy.sh
+================================================
+#!/usr/bin/env bash
+# Packs the app code into a ConfigMap, creates the RayService and waits until the app is running.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl -n llm-lab create configmap qwen-app --from-file=app/qwen_app.py \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f manifests/rayservice.yaml
+
+echo "First run pulls a ~1 GB image and installs PyTorch on the worker. This can take 5 to 15 minutes."
+echo "To watch it in another terminal:  kubectl -n llm-lab get pods -w"
+for i in $(seq 1 120); do
+  status=$(kubectl -n llm-lab get rayservice qwen -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null || true)
+  [ "$status" = "True" ] && break
+  [ "$i" = 120 ] && { echo "Not ready after 20 minutes. Check: kubectl -n llm-lab describe rayservice qwen"; exit 1; }
+  sleep 10
+done
+
+kubectl -n llm-lab get rayservice qwen
+echo
+kubectl -n llm-lab get pods,svc -l ray.io/cluster -o wide 2>/dev/null || kubectl -n llm-lab get pods,svc
+
+
+
+================================================
+FILE: labs/06-ray-serve/scripts/03-test.sh
+================================================
+#!/usr/bin/env bash
+# Sends the same question as the other labs to the Ray Serve app, and shows the app status.
+set -euo pipefail
+
+PORT="${PORT:-8000}"
+kubectl -n llm-lab port-forward svc/qwen-serve-svc "$PORT:8000" >/dev/null &
+PF=$!
+trap 'kill $PF 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do curl -sf "http://localhost:$PORT/v1/models" >/dev/null && break; sleep 1; done
+
+echo "=== Ray Serve application status (from the RayService object) ==="
+kubectl -n llm-lab get rayservice qwen -o json \
+  | jq '.status.activeServiceStatus.applicationStatuses | map_values({status, deployments: (.serveDeploymentStatuses | map_values(.status))})'
+
+echo
+echo "=== GET /v1/models ==="
+curl -s "http://localhost:$PORT/v1/models" | jq -c .
+
+echo
+echo "=== POST /v1/chat/completions (same question as Lab 02) ==="
+curl -s "http://localhost:$PORT/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "messages": [{"role": "user", "content": "Explain Kubernetes in two short sentences."}],
+        "max_tokens": 80
+      }' | jq '{answer: .choices[0].message.content, usage}'
+
+
+
+================================================
+FILE: labs/06-ray-serve/scripts/04-dashboard.sh
+================================================
+#!/usr/bin/env bash
+# Opens the Ray Dashboard at http://localhost:8265 (press Ctrl+C to stop).
+set -euo pipefail
+echo "Open http://localhost:8265 in your browser. Press Ctrl+C to stop."
+kubectl -n llm-lab port-forward svc/qwen-head-svc 8265:8265
+
+
+
+================================================
+FILE: labs/06-ray-serve/scripts/05-cleanup.sh
+================================================
+#!/usr/bin/env bash
+# Deletes the RayService (and its Ray cluster) and the app ConfigMap. KubeRay stays installed.
+# To remove KubeRay as well: helm uninstall kuberay-operator -n kuberay
+set -euo pipefail
+cd "$(dirname "$0")/.."
+kubectl delete -f manifests/rayservice.yaml --ignore-not-found --wait
+kubectl -n llm-lab delete configmap qwen-app --ignore-not-found
+
+
+
+================================================
+FILE: labs/07-gpu-engines/README.md
+================================================
+# ⚡ Lab 07: GPU engines: vLLM on GPU, SGLang, TensorRT-LLM
+
+Labs 02 to 06 ran on CPU. Real LLM serving runs on GPUs. This lab explains what changes on a GPU node and introduces the two engines that only make sense on GPUs, **SGLang** and **TensorRT-LLM**. The manifests are ready to apply on a cluster with an NVIDIA GPU (for example EKS with a `g5` or `g6` node group).
+
+📖 **Status:** reference lab. The manifests passed `kubectl apply --dry-run=server` on the kind cluster, but they were **not run**, because a laptop has no NVIDIA GPU.
+
+---
+
+## 🏎️ Why GPUs
+
+Generating each token means reading **all** model weights from memory once. Speed is limited by memory bandwidth:
+
+| Hardware | Memory bandwidth | Upper limit for one request, 7B model (bfloat16, 14 GB) = bandwidth / 14 GB |
+|---|---|---|
+| Laptop CPU (DDR5) | ~60 GB/s | ~4 tokens/s |
+| NVIDIA L4 (24 GB) | 300 GB/s | ~20 tokens/s per request |
+| NVIDIA A100 (80 GB) | 2,000 GB/s | ~140 tokens/s per request |
+| NVIDIA H100 (80 GB) | 3,350 GB/s | ~230 tokens/s per request |
+
+With batching, one GPU also serves dozens of requests at once, so total throughput is much higher than these single-request numbers.
+
+## 🔧 What changes in the manifest on a GPU
+
+Compare [`manifests/vllm-gpu.yaml`](./manifests/vllm-gpu.yaml) with [`../02-vllm/manifests/vllm.yaml`](../02-vllm/manifests/vllm.yaml):
+
+| CPU (Lab 02) | GPU |
+|---|---|
+| `image: vllm/vllm-openai-cpu:v0.35.0` | `image: vllm/vllm-openai:v0.35.0` (CUDA build) |
+| `--dtype=float32` | `--dtype=bfloat16` (half the memory, native on GPUs) |
+| `--kv-cache-memory-bytes=...` | `--gpu-memory-utilization=0.90` (share of GPU memory for weights + KV cache) |
+| `--enforce-eager` | Removed: CUDA graphs make decoding faster |
+| `resources: {cpu, memory}` | `resources.limits: nvidia.com/gpu: 1` |
+| No tolerations | `tolerations` for the `nvidia.com/gpu` taint |
+
+`nvidia.com/gpu: 1` is an **extended resource**. Kubernetes only knows about it when the NVIDIA device plugin runs on the node. GPUs cannot be shared by default: one pod gets one whole GPU (sharing is possible with MIG or time-slicing).
+
+## 🖥️ GPU node prerequisites
+
+![gpu node prerequisites](images/01-gpu-node-prerequisites.png)
+
+A GPU node needs four things:
+1. **NVIDIA driver** on the host.
+2. **NVIDIA Container Toolkit**, so containers can see the GPU.
+3. **NVIDIA device plugin**, which advertises `nvidia.com/gpu` to Kubernetes.
+4. A **taint** (`nvidia.com/gpu=present:NoSchedule`), so only pods that ask for a GPU land on these expensive nodes.
+
+| Platform | How you get them |
+|---|---|
+| **EKS** | Managed node group with the EKS-optimized accelerated AMI (driver and toolkit included) + the device plugin, or the NVIDIA GPU Operator. Karpenter can add GPU nodes on demand |
+| **GKE** | GPU node pool. Google installs the driver and device plugin |
+| **AKS** | GPU node pool + the NVIDIA device plugin or GPU Operator |
+| **On-premises** | NVIDIA GPU Operator (one Helm chart installs everything) |
+
+```bash
+# NVIDIA GPU Operator (on any cluster with GPU nodes)
+helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
+helm install gpu-operator nvidia/gpu-operator -n gpu-operator --create-namespace
+kubectl get nodes -o json | jq '.items[].status.allocatable["nvidia.com/gpu"]'
+```
+
+---
+
+## 🌲 SGLang
+
+[`manifests/sglang.yaml`](./manifests/sglang.yaml)
+
+SGLang is an open-source engine from the LMSYS team, the same group behind Chatbot Arena. Its API and deployment look like vLLM: it reads the same Hugging Face folder and serves an OpenAI-compatible API (port 30000 by default).
+
+| Feature | What it means |
+|---|---|
+| **RadixAttention** | Keeps the KV cache of shared prompt prefixes (system prompts, chat history, few-shot examples) in a tree and reuses it across requests. Big wins for chat and agents |
+| **Fast structured output** | JSON-schema and regex-constrained generation with little slowdown |
+| **Strong multi-GPU support** | Tensor, pipeline, expert (MoE) and data parallelism. Popular for DeepSeek and other large MoE models |
+
+```bash
+kubectl apply -f manifests/sglang.yaml
+kubectl -n llm-lab port-forward svc/sglang 30000:30000
+curl -s localhost:30000/v1/chat/completions -H "Content-Type: application/json" \
+  -d '{"model": "qwen2.5-0.5b-instruct", "messages": [{"role": "user", "content": "Hello"}]}'
+```
+
+## 🟢 TensorRT-LLM
+
+[`manifests/tensorrt-llm.yaml`](./manifests/tensorrt-llm.yaml)
+
+TensorRT-LLM is NVIDIA's engine. It uses kernels hand-tuned for each NVIDIA GPU generation and supports FP8 and FP4 on Hopper and Blackwell GPUs. It usually gives the highest throughput on NVIDIA hardware, but it runs **only** on NVIDIA GPUs.
+
+### Two ways to run TensorRT-LLM
+
+**1. `trtllm-serve` directly on the Hugging Face folder (current default, used in the manifest)**
+```bash
+trtllm-serve /models/Qwen2.5-0.5B-Instruct --host 0.0.0.0 --port 8000
+```
+Since version 1.0, the default backend is PyTorch with TensorRT-LLM kernels. There is no separate build step.
+
+**2. Compile an engine first (classic flow, still used with Triton)**
+![Hugging Face folder to TensorRT-LLM checkpoint to engine, loaded by Triton](images/02-compile-an-engine.png)
+
+```bash
+python3 convert_checkpoint.py --model_dir /models/Qwen2.5-0.5B-Instruct --output_dir /ckpt --dtype bfloat16
+trtllm-build --checkpoint_dir /ckpt --output_dir /engines/qwen --max_batch_size 16 --max_seq_len 8192
+```
+The `.engine` file is compiled for **one GPU model, one TensorRT-LLM version and one tensor-parallel size**. An engine built on an A100 does not run on an L4. Teams build engines in CI, store them in S3 or a registry, and load them with **Triton's TensorRT-LLM backend** (image `nvcr.io/nvidia/tritonserver:<version>-trtllm-python-py3`). This is the `.engine` / `.plan` format from the table in Lab 01.
+
+---
+
+## 🧭 Which engine to choose
+
+| | vLLM | SGLang | TensorRT-LLM | llama.cpp |
+|---|---|---|---|---|
+| Hardware | NVIDIA, AMD, Intel, TPU, CPU | NVIDIA, AMD, some CPU | NVIDIA only | CPU, Apple, any GPU |
+| Model format | Safetensors (+ AWQ, GPTQ, FP8) | Safetensors (+ quantized) | Safetensors or compiled engine | GGUF |
+| New models supported | Fastest, very wide | Fast | Slower | Fast for popular models |
+| Throughput on NVIDIA | High | High, best with shared prefixes | Highest | Low |
+| Setup | Easy | Easy | Medium (engines, versions) | Easiest |
+| Typical use | Default choice | Chat and agents, large MoE models | Maximum performance on NVIDIA | Laptops, edge, CPU-only |
+
+Serving platforms sit on top of these engines: **KServe** (Lab 03) uses vLLM by default for Hugging Face models on GPUs, **Triton** (Lab 05) has vLLM and TensorRT-LLM backends, and **Ray Serve LLM** (Lab 06) runs vLLM.
+
+## 📚 References
+
+- vLLM GPU installation: https://docs.vllm.ai/en/stable/getting_started/installation/gpu.html
+- vLLM Docker images: https://hub.docker.com/r/vllm/vllm-openai/tags
+- SGLang documentation: https://docs.sglang.io/
+- SGLang server arguments: https://docs.sglang.io/docs/advanced_features/server_arguments
+- SGLang RadixAttention paper: https://arxiv.org/abs/2312.07104
+- SGLang Docker images: https://hub.docker.com/r/lmsysorg/sglang/tags
+- TensorRT-LLM documentation: https://nvidia.github.io/TensorRT-LLM/
+- trtllm-serve: https://nvidia.github.io/TensorRT-LLM/commands/trtllm-serve/index.html
+- TensorRT-LLM container (NGC): https://catalog.ngc.nvidia.com/orgs/nvidia/teams/tensorrt-llm/containers/release
+- Triton TensorRT-LLM backend: https://github.com/triton-inference-server/tensorrtllm_backend
+- NVIDIA GPU Operator: https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/getting-started.html
+- NVIDIA device plugin for Kubernetes: https://github.com/NVIDIA/k8s-device-plugin
+- Kubernetes: schedule GPUs: https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/
+- EKS GPU nodes: https://docs.aws.amazon.com/eks/latest/userguide/ml-eks-optimized-ami.html
+
+
+
+================================================
+FILE: labs/07-gpu-engines/images/01-gpu-node-prerequisites.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart TB
+    D["🔧 NVIDIA driver<br/>on the host"] --> T["📦 Container toolkit<br/>containers see the GPU"]
+    T --> P["🔌 Device plugin<br/>advertises nvidia.com/gpu"]
+    P --> S["☸️ Scheduler places pods<br/>that request nvidia.com/gpu: 1"]
+    class D hot
+    class T step
+    class P k8s
+    class S k8s
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/07-gpu-engines/images/02-compile-an-engine.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    H[("🤗 Hugging Face folder<br/>safetensors")] -->|"convert_checkpoint.py"| C[("📦 TRT-LLM checkpoint<br/>rank0.safetensors, config.json")]
+    C -->|"trtllm-build"| E["⚡ TensorRT engine<br/>rank0.engine, config.json<br/>one GPU model only"]
+    E -->|"loaded by"| T["🟩 Triton<br/>TensorRT-LLM backend"]
+    class H ext
+    class C store
+    class E hot
+    class T eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: labs/07-gpu-engines/manifests/sglang.yaml
+================================================
+# SGLang on one NVIDIA GPU, OpenAI-compatible API on port 30000.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sglang
+  namespace: llm-lab
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sglang}
+  template:
+    metadata:
+      labels: {app: sglang}
+    spec:
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: sglang
+          image: lmsysorg/sglang:v1.0.0
+          command: ["python3", "-m", "sglang.launch_server"]
+          args:
+            - --model-path=/models/Qwen2.5-0.5B-Instruct
+            - --served-model-name=qwen2.5-0.5b-instruct
+            - --host=0.0.0.0
+            - --port=30000
+            - --mem-fraction-static=0.85               # share of GPU memory for weights + KV cache
+          ports:
+            - {name: http, containerPort: 30000}
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: model-store}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 4Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sglang
+  namespace: llm-lab
+spec:
+  selector: {app: sglang}
+  ports:
+    - {name: http, port: 30000, targetPort: http}
+
+
+
+================================================
+FILE: labs/07-gpu-engines/manifests/tensorrt-llm.yaml
+================================================
+# TensorRT-LLM on one NVIDIA GPU with trtllm-serve (OpenAI-compatible API on port 8000).
+# trtllm-serve reads the Hugging Face folder directly (PyTorch backend, the default in 1.x).
+# The older flow compiles an engine first; see README, "Two ways to run TensorRT-LLM".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tensorrt-llm
+  namespace: llm-lab
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: tensorrt-llm}
+  template:
+    metadata:
+      labels: {app: tensorrt-llm}
+    spec:
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: trtllm
+          image: nvcr.io/nvidia/tensorrt-llm/release:1.3.0
+          command: ["trtllm-serve"]
+          args:
+            - /models/Qwen2.5-0.5B-Instruct
+            - --host=0.0.0.0
+            - --port=8000
+            - --max_seq_len=8192
+          ports:
+            - {name: http, containerPort: 8000}
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: model-store}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 4Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tensorrt-llm
+  namespace: llm-lab
+spec:
+  selector: {app: tensorrt-llm}
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+
+
+
+================================================
+FILE: labs/07-gpu-engines/manifests/vllm-gpu.yaml
+================================================
+# vLLM on one NVIDIA GPU. Compare with ../../02-vllm/manifests/vllm.yaml (CPU).
+# Needs a GPU node with the NVIDIA device plugin (see README, "GPU node prerequisites").
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-gpu
+  namespace: llm-lab
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: vllm-gpu}
+  template:
+    metadata:
+      labels: {app: vllm-gpu}
+    spec:
+      enableServiceLinks: false
+      tolerations:                                   # GPU nodes are usually tainted so only GPU pods land there
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.35.0            # GPU image (CUDA) instead of vllm-openai-cpu
+          args:
+            - /models/Qwen2.5-0.5B-Instruct
+            - --served-model-name=qwen2.5-0.5b-instruct
+            - --dtype=bfloat16                       # native GPU format, half the memory of float32
+            - --max-model-len=8192
+            - --gpu-memory-utilization=0.90          # use 90% of GPU memory for weights + KV cache
+          ports:
+            - {name: http, containerPort: 8000}
+          resources:
+            limits:
+              nvidia.com/gpu: 1                      # ask the scheduler for one whole GPU
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim: {claimName: model-store}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-gpu
+  namespace: llm-lab
+spec:
+  selector: {app: vllm-gpu}
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+
+
+
+================================================
+FILE: setup/README.md
+================================================
+# 🛠️ Setup: one local cluster for every lab
+
+Run this **once**. It creates a local Kubernetes cluster with **kind** and downloads the Hugging Face model that every lab serves. All labs then run in this same cluster, one after another.
+
+| | |
+|---|---|
+| ⏱️ **Time** | 10 minutes |
+| 🌐 **Needs** | Internet, Docker Desktop with **4 CPUs and 8 GB memory** |
+| 💻 **Runs on** | Mac (Intel or Apple Silicon), Windows 10/11 (Git Bash), Linux |
+
+## ⚡ Quick run (copy and paste)
+
+From the repository root:
+```bash
+chmod +x setup/scripts/*.sh labs/*/scripts/*.sh
+./setup/scripts/00-check-prerequisites.sh   # tools and Docker resources
+./setup/scripts/01-create-cluster.sh        # kind cluster "llm-lab"
+./setup/scripts/02-download-model.sh        # model into the cluster
+```
+
+## 🗺️ What setup builds
+
+![what setup builds](images/01-what-setup-builds.png)
+
+**Why this design:** the model is downloaded **once** into a volume, and every lab mounts that volume. Servers start from local disk, and nothing is downloaded again when a pod restarts. This is the "pre-loaded volume" pattern used in real clusters too.
+
+---
+
+## 1️⃣ Install the tools (one time)
+
+### 🍎 Mac (Terminal)
+```bash
+brew install kind kubectl helm jq
+```
+Then install Docker Desktop: https://www.docker.com/products/docker-desktop/
+
+### 🪟 Windows (PowerShell)
+```powershell
+winget install Docker.DockerDesktop Kubernetes.kind Kubernetes.kubectl Helm.Helm jqlang.jq Git.Git
+```
+Close and reopen the terminal afterwards.
+⚠️ **Run every lab command in Git Bash** (Start menu > Git Bash), not in PowerShell. The scripts are bash scripts.
+
+### 🐧 Linux
+Install Docker Engine, then kind, kubectl, helm and jq (links in References).
+
+### 🐳 All systems: give Docker enough resources
+Docker Desktop > ⚙️ Settings > Resources: **CPUs 4, Memory 8 GB**, then **Apply & restart**.
+
+## 2️⃣ Get the repository
+```bash
+git clone https://github.com/rajinikanthvadla-ai/llm-serving-engine-labs.git
+cd llm-serving-engine-labs
+chmod +x setup/scripts/*.sh labs/*/scripts/*.sh
+```
+
+## 3️⃣ Check prerequisites
+```bash
+./setup/scripts/00-check-prerequisites.sh
+```
+✅ Expected:
+```
+[ok]      docker
+[ok]      kind
+[ok]      kubectl
+[ok]      helm
+[ok]      curl
+[ok]      jq
+Docker has 4 CPUs and 7 GB memory.
+All good.
+```
+(Docker reports a little less than the 8 GB you set. 7 GB is fine.)
+
+## 4️⃣ Create the cluster
+```bash
+./setup/scripts/01-create-cluster.sh
+```
+This runs `kind create cluster --config setup/kind-cluster.yaml`. kind starts **one Docker container that works as a complete Kubernetes node** (control plane + worker).
+
+✅ Expected last line:
+```
+llm-lab-control-plane   Ready    control-plane   19s   v1.30.0 ...
+```
+🔍 See it from Docker's side:
+```bash
+docker ps --filter name=llm-lab
+```
+
+## 5️⃣ Download the model into the cluster
+```bash
+./setup/scripts/02-download-model.sh
+```
+What happens:
+1. [`manifests/model-store.yaml`](./manifests/model-store.yaml) creates the namespace `llm-lab` and a 10 GB **PersistentVolumeClaim** named `model-store`.
+2. [`manifests/download-model-job.yaml`](./manifests/download-model-job.yaml) runs a **Job**: a `python:3.12-slim` container installs the Hugging Face CLI and runs
+   ```
+   hf download Qwen/Qwen2.5-0.5B-Instruct --local-dir /models/Qwen2.5-0.5B-Instruct
+   ```
+
+✅ Expected end of output:
+```
+✓ Downloaded
+  path: /models/Qwen2.5-0.5B-Instruct
+--- files in /models/Qwen2.5-0.5B-Instruct ---
+-rw-r--r-- 1 root root  659 config.json
+-rw-r--r-- 1 root root  242 generation_config.json
+-rw-r--r-- 1 root root 1.6M merges.txt
+-rw-r--r-- 1 root root 943M model.safetensors
+-rw-r--r-- 1 root root 6.8M tokenizer.json
+-rw-r--r-- 1 root root 7.2K tokenizer_config.json
+-rw-r--r-- 1 root root 2.7M vocab.json
+job.batch/download-model condition met
+Model is in the model-store volume.
+```
+💡 `You are sending unauthenticated requests to the HF Hub` is a normal warning. Public models download without a token.
+
+## 6️⃣ Optional but recommended before class: pre-pull the images
+```bash
+./setup/scripts/03-prepull-images.sh          # labs 02, 03, 04 (about 6 GB)
+./setup/scripts/03-prepull-images.sh --all    # also labs 05 and 06 (about 16 GB more)
+```
+Then no lab waits on an image download. ⚠️ Run it while no lab is running: unpacking large images keeps the laptop busy.
+
+🎉 **Setup is done.** Continue with any lab, for example [Lab 02: vLLM](../labs/02-vllm/).
+
+---
+
+## 🧰 Useful commands
+```bash
+kubectl config current-context          # must say kind-llm-lab
+kubectl -n llm-lab get pods,pvc,jobs    # what is running
+kubectl -n llm-lab logs job/download-model
+```
+
+## 🔁 Coming back another day
+Start Docker Desktop. The cluster starts with Docker, and the model is still in the volume:
+```bash
+kubectl config use-context kind-llm-lab
+kubectl get nodes
+```
+
+## 🧹 Delete everything
+```bash
+./setup/scripts/99-delete-cluster.sh
+```
+Deletes only the `llm-lab` cluster and the downloaded model. Other kind clusters on the machine are not touched.
+
+## 🆘 Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Docker is installed but not running` | Start Docker Desktop and wait for "Engine running" |
+| `[low] Give Docker at least 4 CPUs and 8 GB memory` | Docker Desktop > Settings > Resources. On Windows with WSL 2, put `memory=8GB` and `processors=4` under `[wsl2]` in `%UserProfile%\.wslconfig`, then run `wsl --shutdown` in PowerShell |
+| `Permission denied` when running a script | Run the `chmod +x ...` line from step 2 |
+| `$'\r': command not found` | The scripts got Windows line endings. Run `git config --global core.autocrlf input`, delete the folder and clone again |
+| Download Job stays `Pending` | `kubectl -n llm-lab describe pod -l job-name=download-model`. Usually Docker is out of disk: Docker Desktop > Troubleshoot > Clean / Purge data |
+| Download fails halfway | Run step 5 again. `hf download` continues where it stopped |
+| `kubectl` says `Forbidden` or `connection refused` for a minute | The API server is restarting under heavy load (often a large image unpacking). Wait 1 to 2 minutes and try again |
+
+## 📚 References
+- Docker Desktop: https://docs.docker.com/desktop/
+- kind quick start: https://kind.sigs.k8s.io/docs/user/quick-start/
+- kubectl install: https://kubernetes.io/docs/tasks/tools/
+- Helm install: https://helm.sh/docs/intro/install/
+- Hugging Face CLI: https://huggingface.co/docs/huggingface_hub/guides/cli
+- Kubernetes Persistent Volumes: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+- Kubernetes Jobs: https://kubernetes.io/docs/concepts/workloads/controllers/job/
+- WSL 2 settings (`.wslconfig`): https://learn.microsoft.com/windows/wsl/wsl-config
+
+
+
+================================================
+FILE: setup/kind-cluster.yaml
+================================================
+# A one-node local Kubernetes cluster that runs inside Docker.
+# One node is enough: every lab in this folder runs one model server at a time.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: llm-lab
+nodes:
+  - role: control-plane
+
+
+
+================================================
+FILE: setup/images/01-what-setup-builds.mmd
+================================================
+---
+config:
+  look: classic
+  theme: base
+  layout: elk
+---
+flowchart LR
+    HF["🤗 Hugging Face Hub<br/>Qwen/Qwen2.5-0.5B-Instruct"]
+    subgraph docker["🐳 Docker Desktop on your laptop"]
+        subgraph kind["☸️ kind cluster llm-lab: one node"]
+            subgraph ns["📁 namespace llm-lab"]
+                J["⬇️ Job download-model<br/>runs once"]
+                P[("💾 PVC model-store<br/>/models/Qwen2.5-0.5B-Instruct")]
+                L["🚀 Lab servers, one at a time<br/>vLLM, KServe, llama.cpp, Triton, Ray"]
+            end
+        end
+    end
+    HF -->|"hf download<br/>about 1 GB"| J
+    J -->|"writes files"| P
+    P -->|"mounted read-only"| L
+    class HF ext
+    class J k8s
+    class P store
+    class L eng
+    classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
+    classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
+    classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
+    classDef ext fill:#e1d5e7,stroke:#9673a6,stroke-width:2px,color:#2e1f36
+    classDef hot fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#4a1513
+    classDef step fill:#f5f5f5,stroke:#666666,stroke-width:2px,color:#222222
+
+
+
+================================================
+FILE: setup/manifests/download-model-job.yaml
+================================================
+# A Job runs once and stops. This one copies a model from the Hugging Face Hub
+# into the model-store volume. In a company, the source would usually be S3,
+# GCS, Azure Blob or a private registry instead of the public Hub.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: download-model
+  namespace: llm-lab
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: download
+          image: python:3.12-slim
+          env:
+            - name: MODEL_ID          # repository name on huggingface.co
+              value: Qwen/Qwen2.5-0.5B-Instruct
+            - name: TARGET_DIR        # folder inside the volume
+              value: /models/Qwen2.5-0.5B-Instruct
+            - name: PIP_DISABLE_PIP_VERSION_CHECK
+              value: "1"
+            # For private or gated models, create a Secret and uncomment:
+            #   kubectl -n llm-lab create secret generic hf-token --from-literal=token=hf_xxx
+            # - name: HF_TOKEN
+            #   valueFrom:
+            #     secretKeyRef: {name: hf-token, key: token}
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              pip install --quiet --root-user-action=ignore "huggingface_hub>=0.34"
+              hf download "$MODEL_ID" --local-dir "$TARGET_DIR"
+              rm -rf "$TARGET_DIR/.cache"
+              echo "--- files in $TARGET_DIR ---"
+              ls -lh "$TARGET_DIR"
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: model-store
+
+
+
+================================================
+FILE: setup/manifests/model-store.yaml
+================================================
+# Namespace shared by all labs in this folder.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-lab
+---
+# The "model store": a volume that holds model files.
+# Every model server in later labs mounts this volume read-only,
+# so the model is downloaded once, not every time a pod starts.
+# On kind, the default StorageClass ("standard") keeps the data in a folder on the node.
+# On EKS you would use EBS (gp3) for one pod, or EFS / S3 for many pods.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-store
+  namespace: llm-lab
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+
+
+
+================================================
+FILE: setup/scripts/00-check-prerequisites.sh
+================================================
+#!/usr/bin/env bash
+# Checks that every tool is installed and Docker has enough memory and CPU.
+set -u
+
+ok=true
+for tool in docker kind kubectl helm curl jq; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    echo "[ok]      $tool"
+  else
+    echo "[missing] $tool"
+    ok=false
+  fi
+done
+
+if ! docker info >/dev/null 2>&1; then
+  echo "[missing] Docker is installed but not running. Start Docker Desktop and run this again."
+  exit 1
+fi
+
+cpus=$(docker info --format '{{.NCPU}}')
+mem_gb=$(( $(docker info --format '{{.MemTotal}}') / 1024 / 1024 / 1024 ))
+echo "Docker has $cpus CPUs and ${mem_gb} GB memory."
+if [ "$cpus" -lt 4 ] || [ "$mem_gb" -lt 7 ]; then
+  echo "[low]     Give Docker at least 4 CPUs and 8 GB memory (Docker Desktop > Settings > Resources)."
+  ok=false
+fi
+
+$ok && echo "All good." || { echo "Fix the items above, then run this again."; exit 1; }
+
+
+
+================================================
+FILE: setup/scripts/01-create-cluster.sh
+================================================
+#!/usr/bin/env bash
+# Creates the local kind cluster "llm-lab". Safe to run twice.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if kind get clusters 2>/dev/null | grep -qx llm-lab; then
+  echo "Cluster llm-lab already exists."
+else
+  kind create cluster --config kind-cluster.yaml
+fi
+
+kubectl config use-context kind-llm-lab
+kubectl wait --for=condition=Ready node --all --timeout=180s
+kubectl get nodes -o wide
+
+
+
+================================================
+FILE: setup/scripts/02-download-model.sh
+================================================
+#!/usr/bin/env bash
+# Creates the model-store volume and runs the Job that downloads the model into it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+kubectl apply -f manifests/model-store.yaml
+
+# A finished Job cannot be re-run, so remove the old one first (the files stay in the volume).
+kubectl -n llm-lab delete job download-model --ignore-not-found
+kubectl apply -f manifests/download-model-job.yaml
+
+echo "Downloading (about 1 GB, usually 2 to 5 minutes)..."
+kubectl -n llm-lab wait --for=condition=Ready pod -l job-name=download-model --timeout=300s || true
+kubectl -n llm-lab logs -f job/download-model
+kubectl -n llm-lab wait --for=condition=complete job/download-model --timeout=900s
+echo "Model is in the model-store volume."
+
+
+
+================================================
+FILE: setup/scripts/03-prepull-images.sh
+================================================
+#!/usr/bin/env bash
+# Optional: downloads the lab images into the cluster ahead of time, so no lab waits on a download.
+#   ./setup/scripts/03-prepull-images.sh          images for labs 02, 03, 04 (about 6 GB)
+#   ./setup/scripts/03-prepull-images.sh --all    also labs 05 and 06 (about 16 GB more)
+# Pull while no model server is running: unpacking large images is heavy for a laptop.
+set -euo pipefail
+
+images=(
+  vllm/vllm-openai-cpu:v0.35.0                 # Lab 02
+  kserve/huggingfaceserver:v0.21.0             # Lab 03
+  ghcr.io/ggml-org/llama.cpp:server-b13360     # Lab 04
+)
+if [ "${1:-}" = "--all" ]; then
+  images+=(
+    nvcr.io/nvidia/tritonserver:26.11-py3      # Lab 05 (about 9 GB download)
+    rayproject/ray:2.61.0-py312-cpu            # Lab 06
+  )
+fi
+
+for img in "${images[@]}"; do
+  echo "=== Pulling $img ==="
+  docker exec llm-lab-control-plane crictl pull "$img"
+done
+echo
+docker exec llm-lab-control-plane crictl images | grep -E "vllm|huggingfaceserver|llama.cpp|tritonserver|rayproject" || true
+
+
+
+================================================
+FILE: setup/scripts/99-delete-cluster.sh
+================================================
+#!/usr/bin/env bash
+# Deletes the llm-lab cluster and everything in it, including the downloaded model.
+# Other kind clusters on this machine are not touched.
+set -euo pipefail
+kind delete cluster --name llm-lab
+
+

@@ -1,14 +1,19 @@
+
 #!/usr/bin/env bash
-# Creates the local kind cluster "llm-lab". Safe to run twice.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 
-if kind get clusters 2>/dev/null | grep -qx llm-lab; then
-  echo "Cluster llm-lab already exists."
-else
-  kind create cluster --config kind-cluster.yaml
-fi
+echo "Using Docker Desktop Kubernetes..."
 
-kubectl config use-context kind-llm-lab
-kubectl wait --for=condition=Ready node --all --timeout=180s
-kubectl get nodes -o wide
+kubectl config use-context docker-desktop
+
+echo "Checking cluster..."
+kubectl get nodes
+
+echo "Creating namespace llm-lab..."
+kubectl create namespace llm-lab \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+echo "Namespace status:"
+kubectl get namespace llm-lab
+
+echo "Setup completed successfully!"
