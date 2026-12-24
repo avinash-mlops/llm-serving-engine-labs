@@ -57,6 +57,12 @@ The same layout serves other model types. Only the files inside the version fold
 
 ![what we deploy](images/02-what-we-deploy.png)
 
+### ✅ Successful UI result from the `triton-lab` branch
+
+This screenshot records a working browser chat run: Triton reported `Ready` and returned generated responses from the Qwen model.
+
+![Successful local Triton chat UI run](images/triton-chat-ui-success.png)
+
 ---
 
 ## 1️⃣ The model configuration
