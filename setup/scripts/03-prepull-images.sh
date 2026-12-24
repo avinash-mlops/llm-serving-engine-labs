@@ -17,9 +17,20 @@ if [ "${1:-}" = "--all" ]; then
   )
 fi
 
+nodes="$(kubectl get nodes -o jsonpath='{.items[*].metadata.name}')"
+if [ -z "$nodes" ]; then
+  echo "No Kubernetes nodes found in the current context. Start the local cluster first."
+  exit 1
+fi
+
 for img in "${images[@]}"; do
-  echo "=== Pulling $img ==="
-  docker exec llm-lab-control-plane crictl pull "$img"
+  for node in $nodes; do
+    echo "=== Pulling $img into $node ==="
+    docker exec "$node" crictl pull "$img"
+  done
 done
 echo
-docker exec llm-lab-control-plane crictl images | grep -E "vllm|huggingfaceserver|llama.cpp|tritonserver|rayproject" || true
+for node in $nodes; do
+  echo "=== Images on $node ==="
+  docker exec "$node" crictl images | grep -E "vllm|huggingfaceserver|llama.cpp|tritonserver|rayproject" || true
+done
