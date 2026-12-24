@@ -1,5 +1,6 @@
 # A one-node local Kubernetes cluster that runs inside Docker.
 # One node is enough: every lab in this folder runs one model server at a time.
+# kind cluster name is "llm-lab"; its control-plane node is "llm-lab-control-plane".
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: llm-lab

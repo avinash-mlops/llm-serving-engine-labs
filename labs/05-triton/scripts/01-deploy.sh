@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Packs the model repository into a ConfigMap, deploys Triton and waits until the model is ready.
 set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+source "$REPO_ROOT/setup/scripts/assert-kind-context.sh"
 cd "$(dirname "$0")/.."
 
 kubectl -n llm-lab create configmap triton-model-repo \

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Calls Triton's standard endpoints and asks the model a question.
 set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+source "$REPO_ROOT/setup/scripts/assert-kind-context.sh"
 
 PORT="${PORT:-8000}"
 kubectl -n llm-lab port-forward svc/triton "$PORT:8000" 8002:8002 >/dev/null &

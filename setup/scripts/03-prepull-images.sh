@@ -4,6 +4,8 @@
 #   ./setup/scripts/03-prepull-images.sh --all    also labs 05 and 06 (about 16 GB more)
 # Pull while no model server is running: unpacking large images is heavy for a laptop.
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "$SCRIPT_DIR/assert-kind-context.sh"
 
 images=(
   vllm/vllm-openai-cpu:v0.35.0                 # Lab 02
