@@ -5,15 +5,40 @@ config:
   layout: elk
 ---
 flowchart LR
-    U["💻 curl"] -->|"port-forward 8000, 8002"| S["🔀 Service triton<br/>8000 http, 8001 grpc, 8002 metrics"]
-    S --> T["🟩 Pod triton<br/>tritonserver:26.11-py3"]
-    CM["🗂️ ConfigMap triton-model-repo<br/>config.pbtxt + model.py"] -->|"copied at start into<br/>/model_repository"| T
-    P[("💾 PVC model-store")] -->|"weights, read-only"| T
-    class U ext
-    class S k8s
-    class T eng
-    class CM store
-    class P store
+    subgraph LAPTOP["Your laptop"]
+        B["🌐 Browser"]
+        C["⌨️ curl / test script"]
+    end
+
+    subgraph K8S["Kubernetes · namespace llm-lab"]
+        UIS["🔀 Service<br/>triton-chat-ui :80"]
+        UI["🖥️ Nginx chat UI Pod<br/>static HTML + API proxy"]
+        TS["🔀 Service · triton<br/>8000 HTTP · 8001 gRPC · 8002 metrics"]
+        subgraph TP["Triton Pod"]
+            TR["🟩 NVIDIA Triton Server"]
+            MR["📁 /model_repository/qwen<br/>config.pbtxt + 1/model.py"]
+            PY["🐍 Python backend<br/>Transformers + PyTorch · CPU"]
+            MR -->|"model definition selects backend"| TR
+            TR --> PY
+        end
+        CM["🗂️ ConfigMap<br/>triton-model-repo"]
+        JOB["⬇️ One-time download Job<br/>Hugging Face Qwen weights"]
+        PVC[("💾 PVC · model-store<br/>Qwen2.5-0.5B-Instruct")]
+        UIS --> UI
+        UI -->|"/api/* proxy to port 8000"| TS
+        TS --> TR
+        CM -->|"mounted at /config,<br/>copied at container start"| MR
+        JOB -->|"downloads weights"| PVC
+        PVC -->|"mounted read-only at /models"| PY
+    end
+
+    B -->|"port-forward localhost:8080 → UI:80"| UIS
+    C -->|"port-forward → Triton HTTP:8000"| TS
+    class B,C ext
+    class UIS,TS k8s
+    class UI,TR,PY eng
+    class CM,PVC store
+    class JOB step
     classDef k8s fill:#dae8fc,stroke:#6c8ebf,stroke-width:2px,color:#1b2a41
     classDef eng fill:#d5e8d4,stroke:#82b366,stroke-width:2px,color:#1e3317
     classDef store fill:#fff2cc,stroke:#d6b656,stroke-width:2px,color:#3d3000
