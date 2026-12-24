@@ -21,7 +21,9 @@
 From the repository root:
 ```bash
 cd labs/05-triton
-./scripts/01-deploy.sh    # ConfigMap + Deployment, wait until the model is READY
+./scripts/01-deploy.sh    # Deploy Triton and the browser chat UI
+kubectl -n llm-lab port-forward svc/triton-chat-ui 8080:80
+# Open http://localhost:8080 in your browser
 ./scripts/02-test.sh      # repository index, config, generate, infer, metrics
 ./scripts/03-cleanup.sh   # remove it
 ```
