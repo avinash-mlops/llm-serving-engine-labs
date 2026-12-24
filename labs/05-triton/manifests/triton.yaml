@@ -28,11 +28,12 @@ spec:
           command: ["bash", "-c"]
           args:
             - |
+              set -e
               # The Python backend needs PyTorch and Transformers. Installed at start for this lab;
               # in production you bake them into your own image (see README).
-              pip install --quiet --no-cache-dir --break-system-packages \
+              pip install --quiet --no-cache-dir --break-system-packages --timeout 120 --retries 5 \
                 torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
-              pip install --quiet --no-cache-dir --break-system-packages transformers==4.57.6
+              pip install --quiet --no-cache-dir --break-system-packages --timeout 120 --retries 5 transformers==4.57.6
               # Build the model repository folder from the ConfigMap files.
               # (Triton must not scan the ConfigMap mount directly: Kubernetes adds hidden
               #  "..data" folders there, and Triton would try to load them as models.)
@@ -60,14 +61,14 @@ spec:
           resources:
             requests:
               cpu: "2"
-              memory: 3Gi
+              memory: 2Gi
             limits:
-              memory: 5Gi
+              memory: 3Gi
           # pip install + model load take a few minutes on the first start
           startupProbe:
             httpGet: {path: /v2/health/ready, port: http}
             periodSeconds: 10
-            failureThreshold: 90        # up to 15 minutes
+            failureThreshold: 180       # allow time for dependency retries and model load
           readinessProbe:
             httpGet: {path: /v2/health/ready, port: http}
             periodSeconds: 10
