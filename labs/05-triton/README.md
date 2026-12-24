@@ -57,40 +57,7 @@ The same layout serves other model types. Only the files inside the version fold
 
 ### 🏗️ What we deploy
 
-```mermaid
-flowchart LR
-    subgraph LAPTOP["Your laptop"]
-        B["🌐 Browser"]
-        C["⌨️ curl / test script"]
-    end
-    subgraph K8S["Kubernetes · namespace llm-lab"]
-        UIS["🔀 Service · triton-chat-ui :80"] --> UI["🖥️ Nginx chat UI Pod<br/>static page + API proxy"]
-        UI -->|"/api/* → HTTP :8000"| TS["🔀 Service · triton<br/>8000 HTTP · 8001 gRPC · 8002 metrics"]
-        TS --> TR["🟩 Triton Pod<br/>NVIDIA Triton Server"]
-        MR["📁 Model repository · qwen<br/>config.pbtxt + 1/model.py"] -->|"selects the backend"| TR["🟩 Triton Pod<br/>NVIDIA Triton Server"]
-        TR --> PY["🐍 Python backend<br/>Transformers + PyTorch · CPU"]
-        CM["🗂️ ConfigMap<br/>triton-model-repo"] -->|"copied at startup"| MR
-        JOB["⬇️ One-time model download Job"] -->|"writes weights"| PVC[("💾 PVC · model-store<br/>Qwen weights")]
-        PVC -->|"read-only mount at /models"| PY
-    end
-    B -->|"port-forward localhost:8080 → UI:80"| UIS
-    C -->|"port-forward → Triton HTTP:8000"| TS
-```
-
-The model download happens once during shared lab setup. A Kubernetes Job downloads Qwen's weights into the `model-store` PVC. The Triton deployment then mounts those weights read-only and runs the `qwen` model through Triton's Python backend. The small Nginx chat UI is a separate pod; it serves the page and proxies browser API calls to Triton's HTTP port.
-
-### 💬 What happens when you send a chat message
-
-1. The browser reaches the chat UI through `localhost:8080` port-forwarding.
-2. The page sends the prompt to `/api/v2/models/qwen/generate`; Nginx forwards it to Triton on port 8000.
-3. Triton checks the request against `config.pbtxt`, then calls `model.py` in its Python backend.
-4. `model.py` formats the prompt with Qwen's chat template, runs generation with Transformers and PyTorch, and returns `text_output` through Triton to the page.
-
-The UI is only a client. Triton and the Qwen model do the inference. The model weights stay on the PVC, while Triton reads its config and Python code from the model repository built at container startup.
-
-✅ **Working record:** the local chat UI reached `Ready` and returned generated answers from Qwen through Triton, confirming the full browser → UI → Triton → model path.
-
-![Successful local Triton chat UI run](images/triton-chat-ui-success.png)
+![what we deploy](images/02-what-we-deploy.png)
 
 ---
 
@@ -224,17 +191,13 @@ kubectl -n llm-lab exec deploy/triton -- ls -R /model_repository
 
 ## ⚖️ Where Triton fits
 
-They are **separate serving stacks**, and this lab runs them separately. vLLM is a serving engine focused on LLMs. Triton is a general inference server that loads models through interchangeable backends. Triton can be configured with a vLLM backend, but that is not what this lab does: here Triton runs Qwen using its **Python backend**, with Hugging Face Transformers and PyTorch on CPU.
-
 | | vLLM (Lab 02) | Triton (this lab) |
 |---|---|---|
-| Main role | LLM inference and serving engine | Multi-framework model serving platform |
-| What runs the model here | vLLM's LLM runtime | Triton's Python backend calls Transformers + PyTorch |
-| API used by the lab | OpenAI-compatible chat API | Triton/KServe v2 `generate` and `infer` APIs |
-| Typical fit | Focused LLM serving, especially high-throughput GPU use | Serving different model types and runtimes behind one platform |
-| Relationship | Can run by itself as the serving engine | Can use a vLLM backend in a different setup; this lab does not |
-
-Think of vLLM as a specialist LLM engine. Think of Triton as a host that can serve models using different engines/backends. In this lab, the host is Triton and the backend is Python; Lab 02 uses vLLM directly.
+| What it is | An LLM engine with a server | A general inference server that runs many engines |
+| Models per server | One | Many, of any type, each with versions |
+| API | OpenAI | KServe v2 (+ OpenAI frontend available) |
+| LLMs in production | Directly | Through the `vllm` or `tensorrtllm` backend |
+| Strength | Simple, fast LLM serving | One platform for every model type, ensembles (pre-processing + model + post-processing) |
 
 ## 🏭 What changes in production
 
