@@ -2,6 +2,7 @@
 # Creates the model-store volume and runs the Job that downloads the model into it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/assert-kind-context.sh
 
 kubectl apply -f manifests/model-store.yaml
 

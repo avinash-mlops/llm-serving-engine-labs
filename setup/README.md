@@ -77,6 +77,8 @@ All good.
 ```
 This runs `kind create cluster --config setup/kind-cluster.yaml`. kind starts **one Docker container that works as a complete Kubernetes node** (control plane + worker).
 
+The kind cluster is named `llm-lab`; kind names its node `llm-lab-control-plane`, and kubectl uses context `kind-llm-lab`. The setup script selects and verifies that context before continuing.
+
 ✅ Expected last line:
 ```
 llm-lab-control-plane   Ready    control-plane   19s   v1.30.0 ...

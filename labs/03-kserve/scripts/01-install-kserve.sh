@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs KServe in "Standard" mode (plain Deployments, no Knative, no Istio) with Helm.
 set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+source "$REPO_ROOT/setup/scripts/assert-kind-context.sh"
 
 KSERVE_VERSION=v0.21.0
 CERT_MANAGER_VERSION=v1.17.0   # the version KServe v0.21 is tested with

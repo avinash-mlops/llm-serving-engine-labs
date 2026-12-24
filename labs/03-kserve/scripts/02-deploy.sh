@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Creates the InferenceService and shows everything KServe generated from it.
 set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+source "$REPO_ROOT/setup/scripts/assert-kind-context.sh"
 cd "$(dirname "$0")/.."
 
 kubectl apply -f manifests/qwen-isvc.yaml

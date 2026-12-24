@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Calls the model through both APIs the KServe Hugging Face server offers.
 set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+source "$REPO_ROOT/setup/scripts/assert-kind-context.sh"
 
 PORT="${PORT:-8080}"
 kubectl -n llm-lab port-forward svc/qwen-predictor "$PORT:80" >/dev/null &
